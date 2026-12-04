@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de medidas Nuvemshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool, a working prototype a shopper and a merchant both try
+   IDEA a building-supply store's product page with a measuring sheet built in
+   PICTURE the live plan: rooms tiled to scale, a wall cut into wallpaper strips by roll, baseboard bars end to end, with textures and a reference object
+   COLOUR white ground, near-black ink, azulejo cobalt leading, sand for floors, leaf green for wallpaper, gold only for Premium
+   TYPE Archivo wide 800 for titles and the result, Archivo for text
+   LAYOUT laptop: live plan left, product + calculator right; phone: title, plan, calculator, sticky result bar */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1115);--ink:light-dark(#15171c,#eef0f4);--mut:light-dark(#596070,#a5acb9);--line:light-dark(#dfe2e8,#2b2f38);--panel:light-dark(#f4f5f7,#181b22);--acc:light-dark(#1f4fd1,#7b9bff);--on:light-dark(#fff,#0f1115);--sand:light-dark(#e8d8ba,#6b5a3f);--sand2:light-dark(#c9b28a,#8f7a56);--leaf:light-dark(#2f6b45,#5fae7a);--warn:light-dark(#b42318,#ff8f80);--pro:light-dark(#8a5a00,#f2c14e);--probg:light-dark(#fff3d6,#3a2d10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);transition:background-color .3s,color .3s;font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-variation-settings:"wdth" 112;font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.nw{white-space:nowrap}
+.pro{display:inline-block;font-style:normal;font-size:12px;font-weight:700;color:var(--pro);background:var(--probg);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>try{const t=localStorage.getItem("medida-certa-tema");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+
+<style>
+.demo{position:sticky;top:0;z-index:10;background:var(--panel);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.demo-in{max-width:1240px;margin-inline:auto;display:flex;flex-wrap:wrap;align-items:center;column-gap:24px}
+.logo{display:flex;align-items:center;gap:12px;margin-right:auto;padding:12px 0}
+.logo svg{width:34px;height:34px;flex:none}
+.demo h1{font-size:18px;white-space:nowrap}
+.demo h1 small{display:block;margin-top:3px;font-size:12px;font-weight:500;color:var(--mut);letter-spacing:0;font-variation-settings:normal}
+.abas{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;order:3;flex-basis:100%;align-self:stretch}
+.abas a{flex:none;color:var(--mut);text-decoration:none;padding:0 12px;font-weight:600;font-size:15px;min-height:48px;display:inline-flex;align-items:center;border-bottom:3px solid transparent;margin-bottom:-1px}
+.abas a:hover{color:var(--ink)}
+.abas a[aria-current=page]{color:var(--acc);border-bottom-color:var(--acc)}
+.demo .plano{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut);padding:10px 0}
+.demo .seg{background:var(--bg)}
+.tema{flex:none;width:44px;height:44px;margin-left:12px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.tema:hover{border-color:var(--ink)}.tema svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#v-painel>.band,#v-como-calcula>.band{min-height:calc(100svh - 64px)}
+@media(min-width:1100px){.abas{order:0;flex-basis:auto}}
+@media(max-width:640px){.demo{position:static}.demo .plano>span{display:none}}
+.view[hidden]{display:none}
+.loja{border-bottom:1px solid var(--line);padding:12px max(5vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.marca{font-weight:800;font-variation-settings:"wdth" 112;font-size:19px;display:flex;align-items:center;gap:10px}
+.marca svg{width:28px;height:28px;flex:none}
+.cart{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:15px}
+.cart b{background:var(--acc);color:var(--on);border-radius:999px;min-width:26px;height:26px;display:inline-grid;place-items:center;font-size:14px;padding:0 7px}
+</style>
+<header class="demo">
+  <div class="demo-in">
+    <div class="logo">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="var(--acc)"/><rect x="8" y="8" width="8" height="8" rx="2" fill="var(--on)"/><rect x="18" y="8" width="8" height="8" rx="2" fill="var(--on)"/><rect x="8" y="18" width="8" height="8" rx="2" fill="var(--on)"/><rect x="18" y="18" width="8" height="8" rx="2" fill="var(--on)" opacity=".45"/></svg>
+      <h1>Calculadora de medidas<small>Protótipo do app para a Nuvemshop</small></h1>
+    </div>
+    <nav class="abas" aria-label="Partes da demo"><a href="#loja" data-v="loja">Na loja</a><a href="#painel" data-v="painel">Painel de produtos</a><a href="#planos" data-v="planos">Planos</a><a href="#como-calcula" data-v="como-calcula">Como calcula</a></nav>
+    <div class="plano"><span>Plano do lojista</span>
+      <div class="seg" id="plano" role="group" aria-label="Plano do lojista"><button type="button" data-plano="gratis">Grátis</button><button type="button" class="p" data-plano="premium">Premium</button></div>
+      <button class="tema" id="tema" type="button"></button>
+    </div>
+  </div>
+</header>
+<div class="view" id="v-loja">
+<header class="loja">
+  <div class="marca"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="5" fill="var(--acc)"/><path d="M14 4 24 14 14 24 4 14Z" fill="var(--on)"/><circle cx="14" cy="14" r="4" fill="var(--acc)"/></svg>Casa &amp; Obra</div>
+  <div class="cart" aria-live="polite">Carrinho <b id="cartN">0</b></div>
+</header>
+
+<style>
+.topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px;margin-bottom:20px}
+.topo p{margin:0;color:var(--mut);max-width:58ch}
+.ctrls{display:grid;gap:10px;justify-items:end}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.tab{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer}
+.tab[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--bg));font-weight:700}
+.sw{width:18px;height:18px;border-radius:50%;flex:none;border:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.plano{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:var(--ink);min-height:38px;padding:0 14px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--on);font-weight:700}
+.seg button.p[aria-pressed=true]{background:var(--pro);color:var(--bg)}
+.palco{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.quadro{background:var(--panel);border-radius:18px;padding:12px;display:flex;flex-direction:column}
+.fig{position:relative;min-height:390px;flex:1}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;font:600 14px Archivo,system-ui,sans-serif;fill:var(--ink)}
+.fig .ol{fill:none;stroke:var(--ink);stroke-width:2}
+.fig .hz{fill:var(--panel);opacity:.62}.fig .need{stroke:var(--ink);stroke-width:2;fill:none}
+.fig .mut{fill:var(--mut)}.fig .k0{stroke:var(--acc);stroke-width:3;fill:none}.fig .k1{stroke:var(--ink);stroke-width:3;fill:none}
+.legenda{color:var(--mut);font-size:14px;padding:6px 8px 4px;margin:0}
+.ferr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:10px 8px 6px;border-top:1px solid var(--line);margin-top:6px}
+.grupo{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rot{font-size:14px;font-weight:600}
+.chip{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px 4px 6px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);font-weight:700}
+.chip .sw{width:26px;height:26px}
+.chip:disabled,.ferr select:disabled{opacity:.45;cursor:not-allowed}
+.liga{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;cursor:pointer;min-height:44px}
+.liga input{appearance:none;width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;margin:0;flex:none;transition:background .2s}
+.liga input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--bg);transition:transform .2s}
+.liga input:checked{background:var(--acc)}.liga input:checked::after{transform:translateX(18px)}
+.liga input:disabled{opacity:.45;cursor:not-allowed}
+.ferr select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 10px;font-size:15px;max-width:100%}
+.tam{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}
+.tam .in{height:40px}
+.tam .in input{width:4.5ch}
+.tam input:disabled{opacity:.45;cursor:not-allowed}
+.in.bad{border-color:var(--warn)}
+#refReset[hidden]{display:none}
+.lock{flex-basis:100%;margin:0;font-size:14px;color:var(--pro);background:var(--probg);border-radius:10px;padding:8px 12px}
+.lock[hidden]{display:none}
+.prod h2{font-size:clamp(24px,2.6vw,32px)}
+.prod .sub{color:var(--mut);margin:6px 0 0}
+.preco{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:12px 0 0}
+.preco strong{font-size:28px;font-weight:800}
+.preco span{color:var(--mut)}
+.calc{margin-top:18px;border:1px solid var(--line);border-radius:16px;padding:18px}
+.calc h3{margin:0 0 12px;font-size:17px}
+.calc .seg{margin-bottom:14px}
+.campos{display:grid;gap:10px}
+.linha{display:flex;flex-wrap:wrap;align-items:end;gap:8px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.in{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);height:44px;padding-inline:10px;gap:6px;width:max-content;max-width:100%}
+.in:focus-within{border-color:var(--acc)}
+.in input{border:0;background:none;color:var(--ink);width:6.5ch;outline:none;text-align:right;height:100%;font-size:16px}
+.in input:disabled{cursor:not-allowed;opacity:.5}
+.in i{font-style:normal;color:var(--mut)}
+.x{color:var(--mut);padding-bottom:10px}
+.mini{border:0;background:none;color:var(--acc);font-weight:600;min-height:44px;cursor:pointer;padding:0 6px}
+.res{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:6px}
+.big{font-size:clamp(40px,5vw,56px)}
+.det{color:var(--mut);font-size:15px;margin:0}
+.tot{font-size:20px;font-weight:700}
+.erro{color:var(--warn);font-weight:600;margin:0}
+.erro:empty{display:none}
+.add{margin-top:8px;min-height:52px;border:0;border-radius:12px;background:var(--acc);color:var(--on);font-weight:700;font-size:17px;cursor:pointer;padding:0 16px}
+.add:disabled{opacity:.45;cursor:not-allowed}
+.selo{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;font-size:13px;color:var(--mut)}
+.selo b{color:var(--ink)}
+.selo svg{width:16px;height:16px;flex:none}
+.selo[hidden]{display:none}
+.nota{font-size:13px;color:var(--mut);margin:0}
+code{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:860px){.palco{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}.ctrls{justify-items:start}.tabs{justify-content:flex-start}}
+.fixa{display:none}
+@media(max-width:600px){.fixa{display:flex;position:fixed;inset:auto 0 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));align-items:center;justify-content:space-between;gap:12px}.fixa .add{margin:0;min-height:44px;font-size:15px}body{padding-bottom:76px}}
+.lj{border:1px dashed var(--pro);background:var(--probg);border-radius:12px;padding:6px 12px;margin-bottom:16px;display:grid;gap:10px}
+.lj-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px}
+.lj-tag{font-size:12px;font-weight:700;color:var(--pro)}
+.lj-links{display:flex;flex-wrap:wrap;gap:0 4px}
+.lj .mini{text-decoration:none;display:inline-flex;align-items:center}
+.lj-corpo{display:grid;gap:10px;padding-bottom:8px}
+.lj-corpo[hidden]{display:none}
+.lj-corpo .ajuda{margin:0;color:var(--ink)}
+.lj .conta{background:var(--bg)}
+.lj .in,.lj .chips button{background:var(--bg)}
+.lj-acoes{display:flex;justify-content:flex-end;gap:8px}
+.share{margin-top:4px;min-height:48px;border:1px solid var(--acc);border-radius:12px;background:var(--bg);color:var(--acc);font-weight:700;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.share svg{width:18px;height:18px;flex:none}
+.share:disabled{opacity:.45;cursor:not-allowed}
+.recebida{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;background:color-mix(in srgb,var(--acc) 10%,var(--bg));border:1px solid var(--acc);border-radius:14px;padding:12px 16px;margin-bottom:16px}
+.recebida[hidden]{display:none}
+.recebida p{margin:0}
+.modal{position:fixed;inset:0;z-index:20;background:color-mix(in srgb,#000 45%,transparent);display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.caixa{background:var(--bg);color:var(--ink);border-radius:18px;max-width:580px;width:100%;padding:22px;display:grid;gap:12px;max-height:calc(100% - 32px);overflow:auto}
+.caixa h2{font-size:26px}
+.resumo{margin:0}
+.link{display:flex;gap:8px;flex-wrap:wrap}
+.link input{flex:1 1 240px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--panel);color:var(--ink);font-size:14px}
+.acoes{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;border-radius:10px;padding:0 14px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink);display:inline-flex;align-items:center;text-decoration:none;font-size:15px}
+.btn.zap{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-200px);visibility:hidden;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;transition:transform .3s,visibility .3s;z-index:30;max-width:calc(100% - 32px);box-shadow:0 0 0 2px var(--bg)}
+.fixa[hidden]{display:none!important}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+</style>
+<main class="band">
+  <div class="wrap">
+    <div class="topo">
+      <p>Assim o cliente vê a calculadora na página do produto. Escolha um produto de exemplo:</p>
+      <div class="tabs" id="tabs" role="group" aria-label="Produto de exemplo"></div>
+    </div>
+    <div class="recebida" id="recebida" hidden><p><b>Simulação compartilhada.</b> Estas são as medidas que te enviaram. Dá pra mudar o que quiser.</p><button type="button" class="btn" id="zerar">Começar do zero</button></div>
+    <div class="palco">
+      <div class="quadro">
+        <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Desenho das medidas"></svg></div>
+        <p class="legenda" id="legenda"></p>
+        <div class="ferr">
+          <div class="grupo"><span class="rot">Textura<em class="pro">Premium</em></span><div class="grupo" id="texs" role="group" aria-label="Textura do desenho"></div></div>
+          <div class="grupo">
+            <label class="liga" for="refOn"><input type="checkbox" id="refOn" role="switch">Comparar com objeto<em class="pro">Premium</em></label>
+            <select id="refObj" aria-label="Objeto de comparação"></select>
+            <span class="grupo" id="refTam"></span>
+          </div>
+          <p class="lock" id="lock">No plano Grátis o desenho fica com a textura padrão e sem objeto de comparação.</p>
+        </div>
+      </div>
+      <div class="prod">
+        <h2 id="pNome"></h2>
+        <p class="sub" id="pDet"></p>
+        <div class="preco"><strong id="pPreco" class="nw"></strong><span id="pUn"></span><span id="pM" class="nw"></span></div>
+        <div class="calc">
+          <div class="lj" id="lj">
+            <div class="lj-topo"><span class="lj-tag">Só o lojista vê</span><div class="lj-links"><button type="button" class="mini" id="ljAbrir" aria-expanded="false" aria-controls="ljCorpo">Ajustar medidas do produto</button><a class="mini" href="#painel">Abrir Painel de produtos</a></div></div>
+            <div class="lj-corpo" id="ljCorpo" hidden>
+              <p class="ajuda">O que vem na embalagem deste produto:</p>
+              <div class="campos" id="ljEmb"></div>
+              <p class="conta" id="ljConta"></p>
+              <div class="lj-acoes"><button type="button" class="btn" id="ljCancelar">Cancelar</button><button type="button" class="btn pri" id="ljSalvar">Salvar medidas</button></div>
+            </div>
+          </div>
+          <h3>Calcule quanto comprar</h3>
+          <div id="form"></div>
+          <div class="res" aria-live="polite">
+            <div class="big nw" id="rNum">—</div>
+            <p class="det" id="rDet"></p>
+            <div class="tot" id="rTot"></div>
+            <p class="erro" id="rErr"></p>
+            <button type="button" class="add" id="btnAdd">Adicionar ao carrinho</button>
+            <button type="button" class="share" id="btnShare"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="15" cy="4" r="2.6" fill="currentColor"/><circle cx="5" cy="10" r="2.6" fill="currentColor"/><circle cx="15" cy="16" r="2.6" fill="currentColor"/><path d="M7 9 13 5M7 11l6 4" stroke="currentColor" stroke-width="1.6"/></svg>Compartilhar simulação</button>
+            <p class="selo" id="selo"><svg viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="4" fill="var(--acc)"/><path d="M4 11h8M4 8h8M4 5h5" stroke="var(--on)" stroke-width="1.6"/></svg>Calculadora grátis por <b>Medida Certa</b></p>
+          </div>
+        </div>
+        <p class="nota" style="margin-top:12px">No app real, o botão envia o evento <code>cart:add</code> do NubeSDK com a quantidade calculada. O selo aparece só no plano Grátis e leva para a página do app na loja de aplicativos.</p>
+      </div>
+    </div>
+    <p class="nota" style="margin-top:16px">Loja, produtos, preços e o nome Medida Certa são exemplos.</p>
+  </div>
+</main>
+</div>
+<div class="fixa" aria-hidden="true"><strong id="fxTxt" class="nw">—</strong><button type="button" class="add" id="fxBtn" tabindex="-1">Adicionar</button></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTit">
+  <div class="caixa">
+    <h2 id="mTit">Compartilhar esta simulação</h2>
+    <p class="resumo" id="mResumo"></p>
+    <label for="mLink">Link da simulação</label>
+    <div class="link"><input id="mLink" readonly><button type="button" class="btn pri" id="mCopiar">Copiar link</button></div>
+    <div class="acoes"><a class="btn zap" id="mZap" href="https://wa.me/" target="_blank" rel="noopener">Enviar pelo WhatsApp</a><button type="button" class="btn" id="mVer">Ver como quem recebe</button><button type="button" class="btn" id="mFechar">Fechar</button></div>
+    <p class="nota">Quem abre o link cai na página do produto com as mesmas medidas, textura e objeto de comparação, e pode mudar o que quiser. Nesta demo, o endereço da página também passa a guardar a simulação.</p>
+  </div>
+</div>
+
+<style>
+.duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.duas h2,.planos h2{font-size:clamp(24px,2.8vw,32px)}
+.duas p{max-width:62ch}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.pgrid h2{font-size:clamp(24px,2.8vw,32px)}
+.prodsel{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px}
+.prodsel>span{color:var(--mut);font-size:14px}
+.previa{position:sticky;top:84px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:8px}
+.previa b{font-size:18px}
+.previa .sub{margin:0;color:var(--mut)}
+.pvres{margin:4px 0;display:grid;gap:2px;background:var(--panel);border-radius:10px;padding:10px 12px}
+.pvres span{font-size:13px;color:var(--mut)}
+.pvres strong{font-size:22px}
+.previa .btn{justify-content:center}
+.intro{color:var(--mut);margin:8px 0 0;max-width:62ch}
+@media(max-width:900px){.pgrid{grid-template-columns:minmax(0,1fr)}.previa{position:static}}
+.painel{background:var(--bg);border:1px solid var(--line);border-radius:16px}
+.ptit{font-size:clamp(24px,2.8vw,32px)}
+.adm{display:grid;grid-template-columns:minmax(0,0.85fr) minmax(0,1.6fr);gap:clamp(16px,2.5vw,32px);margin-top:20px;align-items:start}
+.prods{display:grid;gap:10px}
+.prods h3{margin:0;font-size:16px}
+.prow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;text-align:left;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--ink)}
+.prow:hover{border-color:var(--acc)}
+.prow[aria-current=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.prow .sw{grid-row:1/span 3;width:34px;height:34px;border-radius:9px}
+.prow b{font-size:15px;line-height:1.3}
+.prow .pd{font-size:13px;color:var(--mut)}
+.prow .ps{font-size:12px;font-weight:700;color:var(--leaf)}
+.prow .ps.sujo{color:var(--pro)}
+.ecorpo{padding:18px;display:grid;gap:14px}
+.ecorpo h3{margin:0;font-size:19px}
+.ecorpo .ajuda{margin-top:-8px}
+.atalho{background:var(--panel);border-radius:12px;padding:12px 14px;display:grid;gap:10px}
+.atit{margin:0;font-size:14px;font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.atit .pro{margin-left:0}
+.ajustes{border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.ajustes summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;font-weight:600;list-style:none}
+.ajustes summary::-webkit-details-marker{display:none}
+.ajustes summary::after{content:"Alterar";color:var(--acc);font-size:14px}
+.ajustes[open] summary::after{content:"Fechar"}
+.ajustes[open]{padding-bottom:14px}
+.teste-box{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px}
+.chips button.hist{display:grid;text-align:left;border-radius:12px;padding:6px 12px;min-height:44px;line-height:1.3}
+.chips button.hist b{font-size:14px}
+.chips button.hist span{font-size:12px;color:var(--mut)}
+.vazioh{margin:0;font-size:14px;color:var(--mut)}
+@media(max-width:900px){.adm{grid-template-columns:minmax(0,1fr)}}
+.ptopo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.ptopo b{display:block;font-size:17px}
+.pmini{font-size:13px;color:var(--mut)}
+.estado{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:color-mix(in srgb,var(--leaf) 14%,var(--bg));color:var(--leaf);white-space:nowrap}
+.estado.sujo{background:var(--probg);color:var(--pro)}
+.passo{padding:16px 18px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.passo h3{margin:0;font-size:16px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.passo h3 .pro{margin-left:0}
+.num{width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--on);display:inline-grid;place-items:center;font-size:14px;flex:none}
+.ajuda{margin:0;color:var(--mut);font-size:14px}
+.dica{font-size:13px;color:var(--mut);margin:4px 0 0}
+.conta{margin:0;font-size:15px;background:var(--panel);border-radius:10px;padding:10px 12px}
+.conta b{color:var(--acc)}
+.conta .err,.pend.err{color:var(--warn);font-weight:600}
+.novo{margin:0;font-size:15px;background:var(--probg);border-radius:10px;padding:10px 12px}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.chips .rot2{font-size:14px;color:var(--mut)}
+.chips button{min-height:40px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);padding:0 14px;cursor:pointer;font-size:14px}
+.chips button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);font-weight:700}
+.chips button:hover:not(:disabled){border-color:var(--acc)}
+.chips button:disabled{opacity:.45;cursor:not-allowed}
+.chips small{color:var(--mut);font-size:12px}
+.chk{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);cursor:pointer;min-height:40px}
+.chk input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin:0}
+.teste{margin:0;font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.teste .in{height:40px}
+.teste b{color:var(--leaf);font-size:17px}
+.salvar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:14px 18px}
+.pend{margin-right:auto;font-size:14px;color:var(--mut)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.combo .in{width:100%}
+.combo .in input{width:100%;text-align:left}
+.lista li.add .t{color:var(--acc)}
+.emuso:empty{display:none}
+.emuso b.nv{color:var(--pro);border-color:var(--pro)}
+.upsell{background:var(--probg);color:var(--ink);border-radius:14px;padding:14px 16px;margin-top:16px;display:grid;gap:4px}
+.upsell b{color:var(--pro)}
+.upsell[hidden]{display:none}
+.combo{position:relative}
+.lista{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:15;margin:0;padding:6px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.16);max-height:360px;overflow:auto}
+.lista[hidden]{display:none}
+.lista li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border-radius:8px;cursor:pointer}
+.lista li[aria-selected=true]{background:color-mix(in srgb,var(--acc) 12%,var(--bg))}
+.lista .t{font-weight:700}
+.lista .t mark{background:none;color:var(--acc)}
+.lista .tag{font-size:12px;color:var(--mut);align-self:center;white-space:nowrap}
+.lista .d{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.lista .vazio{cursor:default;color:var(--mut);display:block}
+.emuso{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;font-size:14px}
+.emuso b{font-size:12px;color:var(--leaf);border:1px solid var(--leaf);border-radius:999px;padding:1px 8px}
+.cmp{display:grid;gap:14px;margin-top:18px}
+.cmp .rt{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.cmp .trilho{height:34px;background:var(--bg);border-radius:8px;overflow:hidden}
+.cmp .barra{height:100%;border-radius:8px}
+@media(max-width:760px){.duas{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="view" id="v-painel" hidden>
+<section class="band" style="background:var(--panel)">
+  <div class="wrap">
+    <h2 class="ptit">Painel de produtos</h2>
+    <p class="intro">Para cada produto, o lojista informa o que vem na embalagem. A calculadora da loja usa esses dados. Nada muda na loja até ele salvar.</p>
+    <div class="upsell" id="upsell"><b>Você está no plano Grátis</b><span>Seus clientes veem o selo “Calculadora grátis por Medida Certa”. O Premium tira o selo e libera textura, objeto de comparação e os formatos prontos.</span></div>
+    <div class="adm">
+      <aside class="prods">
+        <h3>Produtos da loja</h3>
+        <div id="listaProd"></div>
+        <p class="nota">No app real, aqui aparecem os produtos cadastrados na Nuvemshop.</p>
+      </aside>
+      <div class="painel" id="editor">
+        <div class="ptopo"><div><span class="pmini">Configurando</span><b id="cfgNome"></b></div><span class="estado" id="estado"></span></div>
+        <div class="ecorpo">
+          <h3>O que vem na embalagem?</h3>
+          <p class="ajuda">Copie da caixa ou da etiqueta do produto.</p>
+          <div class="atalho">
+            <p class="atit">Usados recentemente<em class="pro">Premium</em></p>
+            <div class="chips" id="populares" role="group" aria-label="Formatos mais usados"></div>
+            <div class="combo">
+              <span class="in"><input id="autoNome" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="autoLista" aria-autocomplete="list" aria-label="Buscar formato pronto" placeholder="Ou busque um formato pronto: 80x80, vinílico…"></span>
+              <ul class="lista" id="autoLista" role="listbox" aria-label="Formatos prontos" hidden></ul>
+            </div>
+            <p class="emuso" id="autoDet"></p>
+          </div>
+          <div class="campos" id="emb"></div>
+          <p class="conta" id="conta"></p>
+          <details class="ajustes" id="ajustes"><summary id="ajSum"></summary><div class="campos" id="perdaCfg"></div></details>
+          <div class="teste-box"><span class="pmini">Teste antes de salvar</span><div id="teste"></div></div>
+        </div>
+        <div class="salvar"><span class="pend" id="pend"></span><button type="button" class="btn" id="desfazer">Desfazer</button><button type="button" class="btn pri" id="salvarCfg">Salvar</button></div>
+      </div>
+    </div>
+    <p class="nota" style="margin-top:12px">Os formatos prontos são comuns de mercado, para conferir com a ficha do fabricante. No app real, o histórico de cada lojista fica guardado na conta dele.</p>
+  </div>
+</section>
+</div>
+
+<style>
+.planos table{width:100%;border-collapse:collapse;margin-top:18px;font-size:16px}
+.planos th,.planos td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left}
+.planos th:not(:first-child),.planos td:not(:first-child){text-align:center;width:22%}
+.planos thead th{font-size:15px}
+.planos .s{color:var(--leaf);font-weight:700}
+.planos .n{color:var(--mut)}
+@media(max-width:600px){.planos th,.planos td{padding:10px 4px;font-size:14px}}
+</style>
+<div class="view" id="v-planos" hidden>
+<section class="band planos">
+  <div class="wrap">
+    <h2>O que muda no Premium</h2>
+    <p class="intro">Quem paga é o lojista. Use a chave “Plano do lojista”, no topo, para ver a loja e o painel nas duas versões.</p>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Recurso</th><th>Grátis</th><th>Premium<em class="pro">a definir</em></th></tr></thead>
+        <tbody>
+          <tr><td>Calculadora de m², metro linear e rolo</td><td class="s">Sim</td><td class="s">Sim</td></tr>
+          <tr><td>Desenho em escala na página do produto</td><td class="s">Sim</td><td class="s">Sim</td></tr>
+          <tr><td>Compartilhar a simulação pelo link ou WhatsApp</td><td class="s">Sim</td><td class="s">Sim</td></tr>
+          <tr><td>Selo “Calculadora grátis por Medida Certa” na loja</td><td class="n">Aparece</td><td class="s">Não aparece</td></tr>
+          <tr><td>Escolher a textura do desenho</td><td class="n">Não</td><td class="s">Sim</td></tr>
+          <tr><td>Comparar o tamanho com um objeto</td><td class="n">Não</td><td class="s">Sim</td></tr>
+          <tr><td>Formatos prontos e histórico dos últimos usados</td><td class="n">Não</td><td class="s">Sim</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</div>
+
+<style>
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.cartao{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:8px;align-content:start}
+.cartao h3{margin:0;font-size:18px}
+.cartao p{margin:0}
+.cartao .ex{font-size:14px;color:var(--mut)}
+.formula{font-weight:700}
+.papel{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:clamp(28px,4vw,48px);align-items:center}
+.papel h3{font-size:22px;margin:0 0 8px;font-variation-settings:"wdth" 112;letter-spacing:-.01em}
+@media(max-width:860px){.tres,.papel{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="view" id="v-como-calcula" hidden>
+<section class="band" style="background:var(--panel)">
+  <div class="wrap">
+    <h2 style="font-size:clamp(24px,2.8vw,32px)">Como a calculadora faz as contas</h2>
+    <p class="intro">Sempre arredondando para cima, porque faltar material no meio da obra é o pior caso.</p>
+    <div class="tres">
+      <div class="cartao"><h3>Piso e revestimento</h3><p class="formula">Área × (1 + sobra) ÷ m² por caixa</p><p class="ex">17 m² com 10% de sobra = 18,7 m². Dividido por 2,16 m² dá 8,66, então são 9 caixas.</p></div>
+      <div class="cartao"><h3>Rodapé, perfis e tecido</h3><p class="formula">Comprimento × (1 + sobra) ÷ tamanho da barra</p><p class="ex">13,3 m com 5% de sobra = 13,97 m. Dividido por 2,4 m dá 5,82, então são 6 barras.</p></div>
+      <div class="cartao"><h3>Papel de parede</h3><p class="formula">Faixas que a parede pede ÷ faixas que cada rolo rende</p><p class="ex">Parede de 4 m pede 8 faixas de 0,53 m. Cada rolo de 10,05 m rende 3 faixas, então são 3 rolos.</p></div>
+    </div>
+    <div class="papel">
+      <div>
+        <h3>No papel de parede, a conta por área erra para menos</h3>
+        <p id="pq"></p>
+      </div>
+      <div class="cmp" id="cmp"></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const EPS = 1e-9, cima = (x) => Math.ceil(x - EPS), baixo = (x) => Math.floor(x + EPS);
+class ErroCalculo extends Error {}
+const pos = (v, n) => { if (typeof v !== "number" || !Number.isFinite(v) || v <= 0) throw new ErroCalculo("Informe " + n + " maior que zero."); return v; };
+const nneg = (v, n) => { if (typeof v !== "number" || !Number.isFinite(v) || v < 0) throw new ErroCalculo(n + " não pode ser negativo."); return v; };
+const total = (u, p) => (Math.round(p * 100) * u) / 100;
+function lerNumero(e) {
+  if (typeof e === "number") return e;
+  let s = String(e ?? "").trim().replace(/\s/g, "");
+  if (s === "") return NaN;
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  return /^-?\d*\.?\d+$/.test(s) ? Number(s) : NaN;
+}
+function somarAreas(rs) {
+  return rs.reduce((t, r, i) => t + pos(r.largura, "a largura do cômodo " + (i + 1)) * pos(r.comprimento, "o comprimento do cômodo " + (i + 1)), 0);
+}
+function calcularArea({ area, coberturaPorUnidade, perdaPct, precoUnitario }) {
+  pos(area, "a área"); pos(coberturaPorUnidade, "quantos m² cada unidade cobre"); nneg(perdaPct, "A perda");
+  const areaComPerda = area * (1 + perdaPct / 100), unidades = cima(areaComPerda / coberturaPorUnidade);
+  return { unidades, areaComPerda, areaComprada: unidades * coberturaPorUnidade, total: total(unidades, precoUnitario) };
+}
+function calcularLinear({ comprimento, comprimentoPorUnidade, perdaPct, precoUnitario }) {
+  pos(comprimento, "o comprimento"); pos(comprimentoPorUnidade, "o comprimento de cada unidade"); nneg(perdaPct, "A perda");
+  const comprimentoComPerda = comprimento * (1 + perdaPct / 100), unidades = cima(comprimentoComPerda / comprimentoPorUnidade);
+  return { unidades, comprimentoComPerda, comprimentoComprado: unidades * comprimentoPorUnidade, total: total(unidades, precoUnitario) };
+}
+function calcularRolo({ larguraParede, alturaParede, larguraRolo, comprimentoRolo, rapportCm, margemCm, precoUnitario }) {
+  pos(larguraParede, "a largura das paredes"); pos(alturaParede, "a altura"); pos(larguraRolo, "a largura do rolo"); pos(comprimentoRolo, "o comprimento do rolo");
+  nneg(rapportCm, "O rapport"); nneg(margemCm, "A margem de corte");
+  const faixas = cima(larguraParede / larguraRolo), comprimentoFaixa = alturaParede + rapportCm / 100 + margemCm / 100;
+  const faixasPorRolo = baixo(comprimentoRolo / comprimentoFaixa);
+  if (faixasPorRolo < 1) throw new ErroCalculo("A parede é mais alta do que um rolo inteiro. Fale com a loja antes de comprar.");
+  const unidades = cima(faixas / faixasPorRolo);
+  return { unidades, faixas, faixasPorRolo, comprimentoFaixa, total: total(unidades, precoUnitario) };
+}
+const porArea = (d) => cima((d.larguraParede * d.alturaParede) / (d.larguraRolo * d.comprimentoRolo));
+const fmt = (v, c = 2) => v.toLocaleString("pt-BR", { maximumFractionDigits: c });
+const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const n = lerNumero, n0 = (v) => lerNumero(String(v ?? "").trim() === "" ? "0" : v);
+const sem = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+const P = {
+  piso: { nome: "Porcelanato Acetinado Areia 60 × 60", preco: 59.9, estoque: 40, modo: "area", un: ["caixa", "caixas"], sw: "#c9b28a", cfg: { cobertura: "2,16", perda: "10", peca: "0,6", peca2: "0,6" } },
+  papel: { nome: "Papel de Parede Folhagem Verde", preco: 189.9, estoque: 25, modo: "rolo", un: ["rolo", "rolos"], sw: "#2f6b45", cfg: { largura: "0,53", comprimento: "10,05", rapport: "64", margem: "10" } },
+  rodape: { nome: "Rodapé Poliestireno Branco 7 cm", preco: 32.5, estoque: 120, modo: "linear", un: ["barra", "barras"], sw: "#f2f1ee", cfg: { comprimento: "2,4", perda: "5" } },
+};
+const CFG = {
+  area: [["cobertura", "Cada caixa cobre", "m²"], ["perda", "Perda recomendada", "%"], ["peca", "Largura da peça", "m"], ["peca2", "Comprimento da peça", "m"]],
+  rolo: [["largura", "Largura do rolo", "m"], ["comprimento", "Comprimento do rolo", "m"], ["rapport", "Rapport do desenho", "cm"], ["margem", "Margem de corte por faixa", "cm"]],
+  linear: [["comprimento", "Comprimento de cada barra", "m"], ["perda", "Perda recomendada", "%"]],
+};
+const TEX = {
+  area: [["areia", "Areia", "#e8d8ba"], ["marmore", "Mármore", "#efedea"], ["madeira", "Madeira", "#a8754a"], ["cimento", "Cimento queimado", "#a3a29d"]],
+  rolo: [["folhagem", "Folhagem", "#2f6b45"], ["listras", "Listras", "#d9cfbc"], ["geometrico", "Geométrico", "#c46a4a"], ["liso", "Liso", "#cfc8bd"]],
+  linear: [["branco", "Branco", "#f2f1ee"], ["madeira", "Madeira", "#a8754a"], ["preto", "Preto", "#2a2a2c"]],
+};
+const TEX_PADRAO = { area: "areia", rolo: "folhagem", linear: "branco" };
+// Objetos de comparação: [id, nome, largura padrão, altura/comprimento padrão] em metros. O cliente pode mudar o tamanho.
+const REF = {
+  area: [["cama", "Cama de casal", 1.38, 1.88], ["sofa", "Sofá de 3 lugares", 2.1, 0.9], ["carro", "Carro popular", 3.9, 1.7], ["livre", "Outro objeto", 1, 1]],
+  rolo: [["pessoa", "Pessoa", 0.5, 1.7], ["porta", "Porta", 0.8, 2.1], ["sofa", "Sofá de 3 lugares", 2.1, 0.85], ["livre", "Outro objeto", 1, 1]],
+  linear: [["sofa", "Sofá de 3 lugares", 2.1, 0], ["cama", "Cama de casal", 1.88, 0], ["porta", "Porta", 0.8, 0], ["livre", "Outro objeto", 1, 0]],
+};
+const REF_CAMPOS = (m, id) => (m === "area" ? [["w", "Largura"], ["h", "Comprimento"]] : m === "rolo" ? (id === "pessoa" ? [["h", "Altura"]] : [["w", "Largura"], ["h", "Altura"]]) : [["w", "Comprimento"]]);
+const TAM_OK = (v) => v >= 0.05 && v <= 30;
+// Catálogo de formatos comuns (valores típicos: conferir com a ficha do fabricante).
+// cobertura = peças por embalagem × área de cada peça.
+const CAT = [
+  { modo: "area", prod: "Porcelanato 60 × 60 cm", emb: "Caixa com 6 peças", syn: "piso", cfg: { cobertura: "2,16", peca: "0,6", peca2: "0,6" } },
+  { modo: "area", prod: "Porcelanato 60 × 60 cm", emb: "Caixa com 4 peças", syn: "piso", cfg: { cobertura: "1,44", peca: "0,6", peca2: "0,6" } },
+  { modo: "area", prod: "Porcelanato 80 × 80 cm", emb: "Caixa com 3 peças", syn: "piso", cfg: { cobertura: "1,92", peca: "0,8", peca2: "0,8" } },
+  { modo: "area", prod: "Porcelanato 90 × 90 cm", emb: "Caixa com 2 peças", syn: "piso", cfg: { cobertura: "1,62", peca: "0,9", peca2: "0,9" } },
+  { modo: "area", prod: "Porcelanato 120 × 120 cm", emb: "Caixa com 2 peças", syn: "piso", cfg: { cobertura: "2,88", peca: "1,2", peca2: "1,2" } },
+  { modo: "area", prod: "Porcelanato amadeirado 20 × 120 cm", emb: "Caixa com 6 peças", syn: "piso madeira", cfg: { cobertura: "1,44", peca: "0,2", peca2: "1,2" } },
+  { modo: "area", prod: "Cerâmica 45 × 45 cm", emb: "Caixa com 10 peças", syn: "piso ceramico", cfg: { cobertura: "2,025", peca: "0,45", peca2: "0,45" } },
+  { modo: "area", prod: "Revestimento de parede 32 × 57 cm", emb: "Caixa com 12 peças", syn: "azulejo ceramica parede", cfg: { cobertura: "2,1888", peca: "0,32", peca2: "0,57" } },
+  { modo: "area", prod: "Piso vinílico 18 × 122 cm", emb: "Caixa com 10 réguas", syn: "vinilico click regua", cfg: { cobertura: "2,196", peca: "0,18", peca2: "1,22" } },
+  { modo: "area", prod: "Piso laminado 19 × 138 cm", emb: "Caixa com 8 réguas", syn: "laminado madeira regua", cfg: { cobertura: "2,0976", peca: "0,19", peca2: "1,38" } },
+  { modo: "area", prod: "Pastilha de vidro 30 × 30 cm", emb: "Vendida por placa", un: ["placa", "placas"], syn: "pastilha placa", cfg: { cobertura: "0,09", peca: "0,3", peca2: "0,3" } },
+  { modo: "area", prod: "Carpete em placas 50 × 50 cm", emb: "Caixa com 20 placas", syn: "carpete piso", cfg: { cobertura: "5", peca: "0,5", peca2: "0,5" } },
+  { modo: "area", prod: "Grama sintética", emb: "Vendida por m²", un: ["m²", "m²"], syn: "gramado", cfg: { cobertura: "1", peca: "1", peca2: "1" } },
+  { modo: "rolo", prod: "Papel de parede 0,53 × 10,05 m", emb: "Rolo padrão", syn: "rolo", cfg: { largura: "0,53", comprimento: "10,05" } },
+  { modo: "rolo", prod: "Papel de parede 1,06 × 10,05 m", emb: "Rolo largo", syn: "rolo", cfg: { largura: "1,06", comprimento: "10,05" } },
+  { modo: "rolo", prod: "Papel de parede 0,52 × 10 m", emb: "Rolo", syn: "rolo", cfg: { largura: "0,52", comprimento: "10" } },
+  { modo: "rolo", prod: "Papel de parede adesivo 0,45 × 10 m", emb: "Rolo", syn: "rolo adesivo vinil", cfg: { largura: "0,45", comprimento: "10" } },
+  { modo: "linear", prod: "Rodapé de poliestireno", emb: "Barra de 2,40 m", syn: "rodape", cfg: { comprimento: "2,4" } },
+  { modo: "linear", prod: "Rodapé de MDF", emb: "Barra de 2,40 m", syn: "rodape madeira", cfg: { comprimento: "2,4" } },
+  { modo: "linear", prod: "Roda-teto de poliestireno", emb: "Barra de 2,00 m", syn: "moldura sanca teto", cfg: { comprimento: "2" } },
+  { modo: "linear", prod: "Perfil de alumínio para LED", emb: "Barra de 2,00 m", syn: "fita led perfil", cfg: { comprimento: "2" } },
+  { modo: "linear", prod: "Tecido", emb: "Vendido por metro", un: ["metro", "metros"], syn: "pano cortina", cfg: { comprimento: "1" } },
+];
+const DEF_UN = { area: ["caixa", "caixas"], rolo: ["rolo", "rolos"], linear: ["barra", "barras"] };
+const TAG = { area: "Por área", rolo: "Por rolo", linear: "Por comprimento" };
+const STOP = new Set(["cm", "m", "de", "com", "da", "do", "e", "para", "caixa", "x"]);
+const normal = (s) => sem(String(s)).replace(/×/g, "x").replace(/(\d)\s*x\s*(\d)/g, "$1x$2");
+CAT.forEach((c) => (c.h = normal(`${c.prod} ${c.emb} ${c.syn || ""}`)));
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const S = {
+  p: "piso", carrinho: 0, ultimo: null, plano: "premium",
+  tex: { ...TEX_PADRAO }, ref: { on: true, area: "cama", rolo: "pessoa", linear: "sofa" }, refTam: {},
+  piso: { entrada: "medir", areas: [["3", "4"], ["2,5", "2"]], m2: "17", perda: "10" },
+  papel: { larg: "4", alt: "2,6" },
+  rodape: { comp: "13,3", perda: "5" },
+};
+const LEG = {
+  area: "Planta dos cômodos em escala, com a paginação das peças.",
+  rolo: "A parede cortada em faixas. Cada chave em cima é um rolo; a parte apagada é sobra.",
+  linear: "As barras emendadas ao longo das paredes; a parte apagada é sobra.",
+};
+const premium = () => S.plano === "premium";
+const modo = () => P[S.p].modo;
+const texAtual = () => (premium() ? S.tex[modo()] : TEX_PADRAO[modo()]);
+function medidaRef(m, b) {
+  const t = S.refTam[m + ":" + b[0]] || {}, lw = n(t.w), lh = n(t.h);
+  let w = TAM_OK(lw) ? lw : b[2];
+  const h = TAM_OK(lh) ? lh : b[3];
+  if (m === "rolo" && b[0] === "pessoa") w = b[2] * (h / b[3]);
+  const desc = m === "area" ? `${fmt(w)} × ${fmt(h)} m` : m === "rolo" ? (b[0] === "pessoa" ? `${fmt(h)} m de altura` : `${fmt(w)} × ${fmt(h)} m`) : `${fmt(w)} m`;
+  return { id: b[0], nome: b[1], w, h, desc, base: b, mudou: Math.abs(w - b[2]) > 1e-9 || Math.abs(h - b[3]) > 1e-9 };
+}
+function refAtual() {
+  if (!premium() || !S.ref.on) return null;
+  const m = modo(), b = REF[m].find((r) => r[0] === S.ref[m]);
+  return b ? medidaRef(m, b) : null;
+}
+const plural = (p, q) => (q === 1 ? p.un[0] : p.un[1]);
+const campo = (id, rot, val, un, attrs) => `<label for="${id}">${rot}<span class="in"><input id="${id}" inputmode="decimal" autocomplete="off" value="${esc(val)}" ${attrs}><i>${un}</i></span></label>`;
+
+function detalheProduto(p) {
+  const c = p.cfg;
+  if (p.modo === "area") {
+    if (p.un[0] === "m²") return "Vendido por m²";
+    const a = n(c.peca) || 0, b = n(c.peca2) || a;
+    return `${cap(p.un[0])} de ${fmt(n(c.cobertura) || 0)} m², peças de ${fmt(a * 100, 1)} × ${fmt(b * 100, 1)} cm`;
+  }
+  if (p.modo === "rolo") return `Rolo de ${fmt(n(c.largura) || 0)} × ${fmt(n(c.comprimento) || 0)} m, desenho com rapport de ${fmt(n0(c.rapport) || 0, 0)} cm`;
+  return p.un[0] === "metro" ? "Vendido por metro" : `${cap(p.un[0])} de ${fmt(n(c.comprimento) || 0)} m`;
+}
+function renderTabs() {
+  const h = Object.entries(P).map(([k, p]) => `<button type="button" class="tab" data-p="${k}" aria-pressed="${S.p === k}"><span class="sw" style="background:${p.sw}"></span>${{ piso: "Piso", papel: "Papel de parede", rodape: "Rodapé" }[k]}</button>`).join("");
+  $("#tabs").innerHTML = h;
+}
+function renderPrevia() { renderProdutos(); }
+function renderPlano() {
+  document.querySelectorAll("#plano button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.plano === S.plano)));
+  $("#selo").hidden = premium();
+  $("#upsell").hidden = premium();
+  $("#lock").hidden = premium();
+}
+function renderProduto() {
+  const p = P[S.p], c = p.cfg;
+  $("#pNome").textContent = p.nome;
+  $("#pDet").textContent = detalheProduto(p);
+  $("#pPreco").textContent = brl(p.preco);
+  $("#pUn").textContent = "por " + p.un[0];
+  const m = p.modo === "area" ? n(c.cobertura) : p.modo === "linear" ? n(c.comprimento) : NaN;
+  const repete = p.un[0] === "m²" || p.un[0] === "metro";
+  $("#pM").textContent = m > 0 && !repete ? brl(p.preco / m) + (p.modo === "area" ? " o m²" : " o metro") : "";
+}
+function renderLegenda() {
+  const r = refAtual();
+  $("#legenda").textContent = LEG[modo()] + (r ? ` Comparando com: ${r.nome.toLowerCase()} (${r.desc}).` : "");
+}
+function renderFerr() {
+  const pr = premium(), m = modo();
+  $("#texs").innerHTML = TEX[m].map(([id, nome, cor]) => `<button type="button" class="chip" data-tex="${id}" aria-pressed="${texAtual() === id}" ${pr ? "" : "disabled"}><span class="sw" style="background:${cor}"></span>${nome}</button>`).join("");
+  $("#refOn").checked = pr && S.ref.on;
+  $("#refOn").disabled = !pr;
+  $("#refObj").innerHTML = REF[m].map((r) => `<option value="${r[0]}" ${S.ref[m] === r[0] ? "selected" : ""}>${r[1]}</option>`).join("");
+  $("#refObj").disabled = !pr || !S.ref.on;
+  renderRefTam();
+  renderLegenda();
+}
+// Campos de tamanho do objeto de comparação (em metros), com volta ao tamanho original.
+function renderRefTam() {
+  const m = modo(), on = premium() && S.ref.on, b = REF[m].find((r) => r[0] === S.ref[m]);
+  if (!b) { $("#refTam").innerHTML = ""; return; }
+  const t = S.refTam[m + ":" + b[0]] || {}, padrao = { w: fmtIn(b[2]), h: fmtIn(b[3]) };
+  $("#refTam").innerHTML = REF_CAMPOS(m, b[0]).map(([c, rot]) => `<label class="tam" for="rt-${c}">${rot}<span class="in"><input id="rt-${c}" data-rt="${c}" inputmode="decimal" autocomplete="off" value="${esc(t[c] ?? padrao[c])}" ${on ? "" : "disabled"}><i>m</i></span></label>`).join("") + `<button type="button" class="mini" id="refReset">Tamanho original</button>`;
+  marcarRefTam();
+}
+function marcarRefTam() {
+  const m = modo(), b = REF[m].find((r) => r[0] === S.ref[m]); if (!b) return;
+  document.querySelectorAll("#refTam input").forEach((el) => el.closest(".in").classList.toggle("bad", !TAM_OK(n(el.value))));
+  $("#refReset").hidden = !(premium() && S.ref.on && medidaRef(m, b).mudou);
+}
+function renderForm() {
+  const p = P[S.p], s = S[S.p];
+  let h = "";
+  if (p.modo === "area") {
+    h += `<div class="seg" role="group" aria-label="Como informar a área"><button type="button" data-entrada="medir" aria-pressed="${s.entrada === "medir"}">Vou medir</button><button type="button" data-entrada="m2" aria-pressed="${s.entrada === "m2"}">Já sei os m²</button></div><div class="campos">`;
+    if (s.entrada === "medir") {
+      h += s.areas.map((a, i) => `<div class="linha">${campo("l" + i, "Cômodo " + (i + 1) + ": largura", a[0], "m", `data-area="${i}" data-i="0"`)}<span class="x">×</span>${campo("c" + i, "comprimento", a[1], "m", `data-area="${i}" data-i="1"`)}${s.areas.length > 1 ? `<button type="button" class="mini" data-rm="${i}" aria-label="Remover cômodo ${i + 1}">Remover</button>` : ""}</div>`).join("");
+      h += `<div><button type="button" class="mini" id="addArea">+ Adicionar cômodo</button></div>`;
+    } else h += campo("m2", "Área total", s.m2, "m²", 'data-k="m2"');
+    h += campo("perda", "Perda nos cortes", s.perda, "%", 'data-k="perda"') + "</div>";
+  } else if (p.modo === "rolo") {
+    h = `<div class="campos"><div class="linha">${campo("larg", "Largura das paredes, somadas", s.larg, "m", 'data-k="larg"')}${campo("alt", "Altura do pé-direito", s.alt, "m", 'data-k="alt"')}</div><p class="nota">Não desconte portas e janelas: as faixas ao redor delas usam o rolo inteiro.</p></div>`;
+  } else {
+    h = `<div class="campos"><div class="linha">${campo("comp", "Comprimento das paredes, somadas", s.comp, "m", 'data-k="comp"')}${campo("perda", "Perda nos cortes", s.perda, "%", 'data-k="perda"')}</div><p class="nota">Desconte a largura das portas.</p></div>`;
+  }
+  $("#form").innerHTML = h;
+}
+// ---------- painel de produtos: mais usados, busca, catálogo próprio, salvar/desfazer ----------
+const POP = [
+  ["Porcelanato 60 × 60 cm|Caixa com 6 peças", "Porcelanato 60 × 60"], ["Porcelanato 80 × 80 cm|Caixa com 3 peças", "Porcelanato 80 × 80"],
+  ["Piso vinílico 18 × 122 cm|Caixa com 10 réguas", "Piso vinílico"], ["Piso laminado 19 × 138 cm|Caixa com 8 réguas", "Piso laminado"],
+  ["Revestimento de parede 32 × 57 cm|Caixa com 12 peças", "Revestimento 32 × 57"], ["Cerâmica 45 × 45 cm|Caixa com 10 peças", "Cerâmica 45 × 45"],
+  ["Papel de parede 0,53 × 10,05 m|Rolo padrão", "Rolo padrão 0,53 m"], ["Papel de parede 1,06 × 10,05 m|Rolo largo", "Rolo largo 1,06 m"],
+  ["Papel de parede adesivo 0,45 × 10 m|Rolo", "Adesivo 0,45 m"], ["Rodapé de poliestireno|Barra de 2,40 m", "Rodapé 2,40 m"],
+  ["Roda-teto de poliestireno|Barra de 2,00 m", "Roda-teto 2,00 m"], ["Perfil de alumínio para LED|Barra de 2,00 m", "Perfil de LED"], ["Tecido|Vendido por metro", "Tecido por metro"],
+];
+POP.forEach(([chave, chip], i) => { const c = CAT.find((x) => x.prod + "|" + x.emb === chave); if (c) { c.chip = chip; c.pop = i + 1; } });
+const CHAVE = "medida-certa-historico";
+const indexar = (c) => { c.h = normal(`${c.prod} ${c.emb} ${c.syn || ""}`); return c; };
+let HIST = [];
+try {
+  const salvo = JSON.parse(localStorage.getItem(CHAVE) || "[]");
+  if (Array.isArray(salvo)) HIST = salvo.filter((c) => c && ["area", "rolo", "linear"].includes(c.modo) && typeof c.prod === "string" && typeof c.emb === "string" && c.cfg && typeof c.cfg === "object" && Array.isArray(c.un)).slice(0, 12).map((c) => indexar({ ...c, usado: true }));
+} catch (e) { HIST = []; }
+const catalogo = () => HIST.concat(CAT);
+function guardarHist() { try { localStorage.setItem(CHAVE, JSON.stringify(HIST.map(({ h, usado, ...r }) => r))); } catch (e) { /* o visualizador não guarda dados */ } }
+const fmtIn = (v) => (Number.isFinite(v) ? String(+v.toFixed(4)).replace(".", ",") : "");
+const T = { area: "10", larg: "3", alt: "2,6", comp: "10" };
+// Rascunho: o que o lojista está editando, nos termos da caixa (peças e cm). Só vai para a loja ao salvar.
+function paraRascunho(m, un, nome, c) {
+  const base = {};
+  if (m === "area") {
+    const venda = un[0] === "m²" ? "m2" : un[0] === "placa" ? "placa" : "caixa";
+    const pl = n(c.peca) > 0 ? n(c.peca) : NaN, pc = n(c.peca2) > 0 ? n(c.peca2) : pl, cob = n(c.cobertura);
+    const q = cob / (pl * pc), inteiro = Number.isFinite(q) && Math.round(q) >= 1 && Math.abs(q - Math.round(q)) < 0.01;
+    return { ...base, venda, pecas: inteiro ? String(Math.round(q)) : "", largCm: fmtIn(pl * 100), compCm: fmtIn(pc * 100), usarM2: venda === "caixa" && !inteiro && cob > 0, m2Caixa: fmtIn(cob), perda: c.perda ?? "10" };
+  }
+  if (m === "rolo") return { ...base, largCm: fmtIn(n(c.largura) * 100), compM: fmtIn(n(c.comprimento)), rapport: c.rapport ?? "0", margem: c.margem ?? "10" };
+  return { ...base, venda: un[0] === "metro" ? "metro" : "barra", compM: fmtIn(n(c.comprimento)), perda: c.perda ?? "5" };
+}
+function doRascunho(m, d) {
+  if (m === "area") {
+    const L = n(d.largCm) / 100, C = n(d.compCm) / 100;
+    let cob = NaN, erro = "";
+    if (d.venda === "m2") cob = 1;
+    else if (!(L > 0) || !(C > 0)) erro = d.venda === "placa" ? "Informe o tamanho da placa." : "Informe o tamanho de cada peça.";
+    else if (d.venda === "placa") cob = L * C;
+    else if (d.usarM2) { cob = n(d.m2Caixa); if (!(cob > 0)) erro = "Informe quantos m² a caixa cobre."; }
+    else { const q = n(d.pecas); if (!(q >= 1) || !Number.isInteger(q)) erro = "Informe quantas peças vêm na caixa."; else cob = q * L * C; }
+    if (!erro && !(n0(d.perda) >= 0)) erro = "A sobra para cortes não pode ser negativa.";
+    const un = d.venda === "m2" ? ["m²", "m²"] : d.venda === "placa" ? ["placa", "placas"] : ["caixa", "caixas"];
+    const emb = d.venda === "m2" ? "Vendido por m²" : d.venda === "placa" ? "Vendida por placa" : d.usarM2 ? `Caixa de ${fmt(cob, 4)} m²` : `Caixa com ${n(d.pecas)} peças`;
+    return { erro, un, emb, cfg: { cobertura: fmtIn(cob), perda: d.perda, peca: d.venda === "m2" ? "1" : fmtIn(L), peca2: d.venda === "m2" ? "1" : fmtIn(C) } };
+  }
+  if (m === "rolo") {
+    const L = n(d.largCm) / 100, C = n(d.compM);
+    const erro = !(L > 0) ? "Informe a largura do rolo." : !(C > 0) ? "Informe o comprimento do rolo." : !(n0(d.rapport) >= 0) ? "A repetição do desenho não pode ser negativa." : !(n0(d.margem) >= 0) ? "A sobra para corte não pode ser negativa." : "";
+    return { erro, un: ["rolo", "rolos"], emb: "Rolo", cfg: { largura: fmtIn(L), comprimento: fmtIn(C), rapport: d.rapport, margem: d.margem } };
+  }
+  const C = n(d.compM);
+  const erro = !(C > 0) ? (d.venda === "metro" ? "Informe a menor quantidade vendida." : "Informe o comprimento da barra.") : !(n0(d.perda) >= 0) ? "A sobra para cortes não pode ser negativa." : "";
+  return { erro, un: d.venda === "metro" ? ["metro", "metros"] : ["barra", "barras"], emb: d.venda === "metro" ? "Vendido por metro" : `Barra de ${fmt(C)} m`, cfg: { comprimento: fmtIn(C), perda: d.perda } };
+}
+const R = {}, RS = {};
+for (const k of Object.keys(P)) { R[k] = paraRascunho(P[k].modo, P[k].un, P[k].nome, P[k].cfg); RS[k] = JSON.stringify(R[k]); }
+const sujo = (k) => JSON.stringify(R[k]) !== RS[k];
+// Qual formato pronto (ou do catálogo do lojista) bate com o que está preenchido.
+function formatoDoRascunho(k = S.p) {
+  const m = P[k].modo, r = doRascunho(m, R[k]);
+  if (r.erro) return null;
+  return catalogo().find((c) => c.modo === m && (c.un || DEF_UN[m])[0] === r.un[0] && Object.entries(c.cfg).every(([q, v]) => ["perda", "rapport", "margem"].includes(q) || n(r.cfg[q]) === n(v)));
+}
+// Histórico: cada formato salvo vai para o topo da lista dos últimos usados, sem repetir.
+const mesmoFormato = (c, m, r) => c.modo === m && (c.un || DEF_UN[m])[0] === r.un[0] && Object.entries(c.cfg).every(([q, v]) => ["perda", "rapport", "margem"].includes(q) || n(r.cfg[q]) === n(v));
+// Descrição com as medidas, para formatos que não estão no catálogo (assim a busca também os encontra).
+function embCompleta(m, d, r) {
+  const L = fmt(n(d.largCm), 1), C = fmt(n(d.compCm), 1);
+  if (m === "area") return d.venda === "m2" ? "Vendido por m²" : d.venda === "placa" ? `Placa de ${L} × ${C} cm` : d.usarM2 ? `Caixa de ${fmt(n(r.cfg.cobertura))} m², peças de ${L} × ${C} cm` : `Caixa com ${n(d.pecas)} peças de ${L} × ${C} cm`;
+  if (m === "rolo") return `Rolo de ${fmt(n(r.cfg.largura))} × ${fmt(n(r.cfg.comprimento))} m`;
+  return r.emb;
+}
+function lembrar(k, guardar = true) {
+  const m = P[k].modo, r = doRascunho(m, R[k]);
+  if (r.erro) return;
+  const cat = CAT.find((c) => mesmoFormato(c, m, r));
+  HIST = HIST.filter((c) => !mesmoFormato(c, m, r));
+  HIST.unshift(indexar({ modo: m, prod: cat ? cat.chip || cat.prod : P[k].nome, emb: cat ? cat.emb : embCompleta(m, R[k], r), un: r.un, cfg: { ...r.cfg }, usado: true }));
+  HIST = HIST.slice(0, 12);
+  if (guardar) guardarHist();
+}
+if (!HIST.length) ["rodape", "papel", "piso"].forEach((k) => lembrar(k, false));
+const campoD = (id, rot, val, un, chave, dica) => `<div>${campo(id, rot, val, un, `data-r="${chave}"`)}${dica ? `<p class="dica">${dica}</p>` : ""}</div>`;
+function renderProdutos() {
+  $("#listaProd").innerHTML = Object.entries(P).map(([k, p]) => `<button type="button" class="prow" data-p="${k}" aria-current="${S.p === k}"><span class="sw" style="background:${p.sw}"></span><b>${esc(p.nome)}</b><span class="pd">${esc(detalheProduto(p))}</span><span class="ps${sujo(k) ? " sujo" : ""}">${sujo(k) ? "Alterações não salvas" : "Calculadora ativa"}</span></button>`).join("");
+}
+function embHTML(m, d, px) {
+  const vendas = (ops) => `<div class="chips" role="group" aria-label="Como é vendido"><span class="rot2">Vendido por:</span>${ops.map(([v, t]) => `<button type="button" data-venda="${v}" aria-pressed="${d.venda === v}">${t}</button>`).join("")}</div>`;
+  let h = "";
+  if (m === "area") {
+    h += vendas([["caixa", "Caixa"], ["placa", "Placa"], ["m2", "m²"]]);
+    if (d.venda === "caixa") {
+      h += `<div class="linha">${d.usarM2 ? campo(px + "M2", "m² por caixa", d.m2Caixa, "m²", 'data-r="m2Caixa"') : campo(px + "Pecas", "Peças por caixa", d.pecas, "peças", 'data-r="pecas"')}${campo(px + "Larg", "Largura da peça", d.largCm, "cm", 'data-r="largCm"')}<span class="x">×</span>${campo(px + "Comp", "Comprimento", d.compCm, "cm", 'data-r="compCm"')}</div>`;
+      h += `<label class="chk"><input type="checkbox" data-r="usarM2" ${d.usarM2 ? "checked" : ""}>A caixa já diz quantos m² cobre? Usar esse valor</label>`;
+    } else if (d.venda === "placa") h += `<div class="linha">${campo(px + "Larg", "Largura da placa", d.largCm, "cm", 'data-r="largCm"')}<span class="x">×</span>${campo(px + "Comp", "Comprimento", d.compCm, "cm", 'data-r="compCm"')}</div>`;
+  } else if (m === "rolo") {
+    h += `<div class="linha">${campo(px + "Larg", "Largura do rolo", d.largCm, "cm", 'data-r="largCm"')}${campo(px + "CompM", "Comprimento do rolo", d.compM, "m", 'data-r="compM"')}</div>`;
+    h += campoD(px + "Rap", "Repetição do desenho (rapport)", d.rapport, "cm", "rapport", "Vem na etiqueta do rolo. Use 0 se o papel for liso.");
+  } else {
+    h += vendas([["barra", "Barra"], ["metro", "Metro"]]);
+    h += d.venda === "metro" ? campoD(px + "CompM", "Menor quantidade vendida", d.compM, "m", "compM", "Use 0,5 se vende de meio em meio metro.") : campo(px + "CompM", "Comprimento da barra", d.compM, "m", 'data-r="compM"');
+  }
+  return h;
+}
+function renderPainel() {
+  const k = S.p, m = modo(), d = R[k], pr = premium();
+  $("#cfgNome").textContent = P[k].nome;
+  $("#autoNome").disabled = !pr;
+  if (!pr) fecharLista();
+  const lista = catalogo();
+  const hist = HIST.filter((c) => c.modo === m).slice(0, 6);
+  $("#populares").innerHTML = hist.length
+    ? hist.map((c) => `<button type="button" class="hist" data-cat="${lista.indexOf(c)}" ${pr ? "" : "disabled"}><b>${esc(c.prod)}</b><span>${esc(c.emb)}</span></button>`).join("")
+    : `<p class="vazioh">Ainda não há formatos usados. Quando você salvar um produto, o formato aparece aqui.</p>`;
+  $("#emb").innerHTML = embHTML(m, d, "r");
+  if (m === "rolo") $("#perdaCfg").innerHTML = campoD("rMarg", "Sobra para corte em cada faixa", d.margem, "cm", "margem", "10 cm é o normal: um pouco em cima e um pouco embaixo.");
+  else {
+    const ops = m === "area" ? [["5", "peças retas, pouco recorte"], ["10", "o normal"], ["15", "na diagonal ou peças grandes"]] : [["5", "o normal"], ["10", "muitos cantos e recortes"]];
+    $("#perdaCfg").innerHTML = `<p class="dica">É o que se perde nos cortes. A calculadora soma isso à medida do cliente.</p><div class="chips">${ops.map(([v, t]) => `<button type="button" data-perda="${v}" aria-pressed="false"><b>${v}%</b> ${t}</button>`).join("")}</div>${campo("rPerda", "Ou digite outro valor", d.perda, "%", 'data-r="perda"')}`;
+  }
+  const ent = (chave, rot, un) => `<span class="in"><input data-t="${chave}" inputmode="decimal" autocomplete="off" value="${esc(T[chave])}" aria-label="${rot}"><i>${un}</i></span>`;
+  const frase = m === "area" ? `Um cliente com ${ent("area", "Área de teste", "m²")} compra` : m === "rolo" ? `Numa parede de ${ent("larg", "Largura da parede de teste", "m")} por ${ent("alt", "Altura da parede de teste", "m")} o cliente compra` : `Para ${ent("comp", "Comprimento de teste", "m")} de parede o cliente compra`;
+  $("#teste").innerHTML = `<p class="teste">${frase} <b id="tRes"></b></p><p class="dica" id="tDet"></p>`;
+  atualizarPainel();
+}
+function contaHTML(m, d) {
+  const r = doRascunho(m, d), cob = n(r.cfg.cobertura);
+  let conta = "";
+  if (m === "area") conta = d.venda === "m2" ? "Cada unidade vendida vale <b>1 m²</b>." : d.venda === "placa" ? `Cada placa cobre <b>${fmt(cob, 4)} m²</b>.` : d.usarM2 ? `Cada caixa cobre <b>${fmt(cob, 4)} m²</b>, como diz a caixa.` : `Cada caixa cobre ${n(d.pecas)} peças de ${fmt(n(d.largCm), 1)} × ${fmt(n(d.compCm), 1)} cm = <b>${fmt(cob)} m²</b>.`;
+  else if (m === "rolo") conta = `Cada rolo tem <b>${fmt(n(r.cfg.largura))} × ${fmt(n(r.cfg.comprimento))} m</b>.`;
+  else conta = d.venda === "metro" ? `O cliente compra de <b>${fmt(n(r.cfg.comprimento))} m</b> em ${fmt(n(r.cfg.comprimento))} m.` : `Cada barra tem <b>${fmt(n(r.cfg.comprimento))} m</b>.`;
+  return r.erro ? `<span class="err">${esc(r.erro)}</span>` : conta;
+}
+function atualizarPainel() {
+  const k = S.p, m = modo(), d = R[k], r = doRascunho(m, d), pr = premium(), cob = n(r.cfg.cobertura);
+  document.querySelectorAll("[data-perda]").forEach((b) => b.setAttribute("aria-pressed", String(n0(d.perda) === +b.dataset.perda)));
+  $("#conta").innerHTML = contaHTML(m, d);
+  $("#ajSum").textContent = m === "rolo" ? `Ajuste: sobra de ${fmt(n0(d.margem))} cm em cada faixa` : `Ajuste: sobra para cortes de ${fmt(n0(d.perda))}%`;
+  let res = "—", det = "";
+  if (!r.erro) {
+    try {
+      if (m === "area") {
+        const x = calcularArea({ area: n(T.area), coberturaPorUnidade: cob, perdaPct: n0(r.cfg.perda), precoUnitario: P[k].preco });
+        res = `${x.unidades} ${x.unidades === 1 ? r.un[0] : r.un[1]}`; det = `São ${fmt(x.areaComPerda)} m² já com ${fmt(n0(r.cfg.perda))}% de sobra.`;
+      } else if (m === "rolo") {
+        const x = calcularRolo({ larguraParede: n(T.larg), alturaParede: n(T.alt), larguraRolo: n(r.cfg.largura), comprimentoRolo: n(r.cfg.comprimento), rapportCm: n0(r.cfg.rapport), margemCm: n0(r.cfg.margem), precoUnitario: P[k].preco });
+        res = `${x.unidades} ${x.unidades === 1 ? "rolo" : "rolos"}`; det = `São ${x.faixas} faixas, ${x.faixasPorRolo} por rolo.`;
+      } else {
+        const x = calcularLinear({ comprimento: n(T.comp), comprimentoPorUnidade: n(r.cfg.comprimento), perdaPct: n0(r.cfg.perda), precoUnitario: P[k].preco });
+        res = `${x.unidades} ${x.unidades === 1 ? r.un[0] : r.un[1]}`; det = `São ${fmt(x.comprimentoComPerda)} m já com ${fmt(n0(r.cfg.perda))}% de sobra.`;
+      }
+    } catch (e) { if (!(e instanceof ErroCalculo)) throw e; det = e.message; }
+  }
+  $("#tRes").textContent = res; $("#tDet").textContent = det;
+  const suj = sujo(k);
+  $("#estado").textContent = suj ? "Alterações não salvas" : "Ativa na loja";
+  $("#estado").classList.toggle("sujo", suj);
+  $("#pend").textContent = r.erro ? "Complete os dados da embalagem para salvar." : suj ? "Os clientes ainda veem a versão anterior." : "Tudo salvo.";
+  $("#pend").classList.toggle("err", !!r.erro);
+  $("#salvarCfg").disabled = !suj || !!r.erro;
+  $("#desfazer").disabled = !suj;
+  const f = formatoDoRascunho();
+  $("#autoDet").innerHTML = !pr ? "No plano Grátis, preencha os campos abaixo." : f ? `<b>${suj ? "Escolhido" : "Em uso"}</b>${esc(f.prod)}, ${esc(f.emb.toLowerCase())}` : "";
+  renderProdutos();
+}
+function salvarCfg() {
+  const k = S.p, m = modo(), d = R[k], r = doRascunho(m, d);
+  if (r.erro) return;
+  Object.assign(P[k].cfg, r.cfg); P[k].un = r.un;
+  if (m !== "rolo") S[k].perda = d.perda;
+  let msg = "Salvo. A calculadora da loja já usa os novos valores.";
+  lembrar(k);
+  RS[k] = JSON.stringify(d);
+  renderProduto(); renderForm(); atualizar(); renderPainel();
+  avisar(msg);
+}
+// ---------- ajuste rápido das medidas, dentro da calculadora (só o lojista vê) ----------
+let LJ_ABERTO = false;
+function renderLojista() {
+  $("#ljAbrir").setAttribute("aria-expanded", String(LJ_ABERTO));
+  $("#ljAbrir").textContent = LJ_ABERTO ? "Fechar" : "Ajustar medidas do produto";
+  $("#ljCorpo").hidden = !LJ_ABERTO;
+  if (!LJ_ABERTO) return;
+  $("#ljEmb").innerHTML = embHTML(modo(), R[S.p], "lj");
+  atualizarLojista();
+}
+function atualizarLojista() {
+  if (!LJ_ABERTO) return;
+  const k = S.p, m = modo(), d = R[k];
+  $("#ljConta").innerHTML = contaHTML(m, d);
+  $("#ljSalvar").disabled = !!doRascunho(m, d).erro || !sujo(k);
+}
+const renderAuto = () => renderPainel();
+// ---------- busca de formatos prontos (só do tipo deste produto) ----------
+const AC = { itens: [], ativo: -1 };
+const preenche = (c) => {
+  const u = (c.un || DEF_UN[c.modo])[0];
+  if (c.modo === "area") return u === "m²" ? "Preenche: vendido por m²" : `Preenche: cada ${u} cobre ${fmt(n(c.cfg.cobertura))} m²`;
+  if (c.modo === "rolo") return `Preenche: rolo de ${c.cfg.largura} × ${c.cfg.comprimento} m`;
+  return u === "metro" ? "Preenche: vendido por metro" : `Preenche: ${u} de ${fmt(n(c.cfg.comprimento))} m`;
+};
+function buscar(q) {
+  const m = modo(), todos = catalogo().filter((c) => c.modo === m);
+  const t = normal(q).split(/\s+/).filter((x) => x.length >= 2 && !STOP.has(x));
+  if (!t.length) return todos.sort((a, b) => (b.usado ? 1 : 0) - (a.usado ? 1 : 0) || (a.pop || 99) - (b.pop || 99)).slice(0, 8);
+  const dims = t.filter((x) => /\d/.test(x));
+  let res = todos.map((c) => ({ c, s: t.reduce((s, x) => s + (c.h.includes(x) ? (/\d/.test(x) ? 3 : 2) : 0), 0) + (c.usado ? 0.3 : 0) })).filter((r) => r.s >= 2);
+  if (dims.length) { const d = res.filter((r) => dims.some((x) => r.c.h.includes(x))); if (d.length) res = d; }
+  return res.sort((a, b) => b.s - a.s).slice(0, 6).map((r) => r.c);
+}
+function desenharLista() {
+  const ul = $("#autoLista"), inp = $("#autoNome");
+  ul.innerHTML = AC.itens.length
+    ? AC.itens.map((it, i) => `<li role="option" id="op${i}" data-i="${i}" aria-selected="${i === AC.ativo}"><span class="t">${esc(it.c.prod)}</span><span class="tag">${it.c.usado ? "Usado antes" : ""}</span><span class="d">${esc(it.c.emb)}. ${esc(preenche(it.c))}</span></li>`).join("")
+    : `<li class="vazio">Nenhum formato pronto com esse nome. Preencha os campos abaixo; ao salvar, ele entra nos usados recentemente.</li>`;
+  ul.hidden = false;
+  inp.setAttribute("aria-expanded", "true");
+  if (AC.ativo >= 0) { inp.setAttribute("aria-activedescendant", "op" + AC.ativo); $("#op" + AC.ativo).scrollIntoView({ block: "nearest" }); }
+  else inp.removeAttribute("aria-activedescendant");
+}
+function abrirLista() {
+  if (!premium()) return;
+  AC.itens = buscar($("#autoNome").value.trim()).map((c) => ({ c }));
+  AC.ativo = AC.itens.length ? 0 : -1;
+  desenharLista();
+}
+function fecharLista() {
+  $("#autoLista").hidden = true;
+  $("#autoNome").setAttribute("aria-expanded", "false");
+  $("#autoNome").removeAttribute("aria-activedescendant");
+}
+function escolher(it) {
+  fecharLista();
+  if (!it || !it.c) return;
+  const c = it.c, k = S.p, atual = R[k];
+  R[k] = paraRascunho(c.modo, c.un || DEF_UN[c.modo], P[k].nome, { ...P[k].cfg, perda: atual.perda ?? P[k].cfg.perda, rapport: atual.rapport ?? P[k].cfg.rapport, margem: atual.margem ?? P[k].cfg.margem, ...c.cfg });
+  $("#autoNome").value = "";
+  renderPainel();
+  avisar(`Preenchido com ${c.chip || c.prod}. Confira e salve.`);
+}
+function calcular() {
+  const p = P[S.p], s = S[S.p], c = p.cfg;
+  if (p.modo === "area") {
+    const area = s.entrada === "medir" ? somarAreas(s.areas.map((a) => ({ largura: n(a[0]), comprimento: n(a[1]) }))) : n(s.m2);
+    return calcularArea({ area, coberturaPorUnidade: n(c.cobertura), perdaPct: n0(s.perda), precoUnitario: p.preco });
+  }
+  if (p.modo === "rolo") return calcularRolo({ larguraParede: n(s.larg), alturaParede: n(s.alt), larguraRolo: n(c.largura), comprimentoRolo: n(c.comprimento), rapportCm: n0(c.rapport), margemCm: n0(c.margem), precoUnitario: p.preco });
+  return calcularLinear({ comprimento: n(s.comp), comprimentoPorUnidade: n(c.comprimento), perdaPct: n0(s.perda), precoUnitario: p.preco });
+}
+function atualizar() {
+  const p = P[S.p], s = S[S.p];
+  let r = null, err = "";
+  try { r = calcular(); } catch (e) { if (e instanceof ErroCalculo) err = e.message; else throw e; }
+  S.ultimo = r;
+  const un = r ? plural(p, r.unidades) : "";
+  let det = "";
+  if (r && p.modo === "area") det = `Cobre ${fmt(r.areaComprada)} m². Você precisa de ${fmt(r.areaComPerda)} m², já com ${fmt(n0(s.perda))}% de perda.`;
+  if (r && p.modo === "linear") det = `Dá ${fmt(r.comprimentoComprado)} m de rodapé. Você precisa de ${fmt(r.comprimentoComPerda)} m, já com ${fmt(n0(s.perda))}% de perda.`;
+  if (r && p.modo === "rolo") det = `${r.faixas} faixas de ${fmt(r.comprimentoFaixa)} m. Cada rolo rende ${r.faixasPorRolo} ${r.faixasPorRolo === 1 ? "faixa" : "faixas"}.`;
+  const semEstoque = r && r.unidades > p.estoque;
+  if (semEstoque) err = `Temos só ${p.estoque} ${p.un[1]} em estoque. Fale com a loja para encomendar o resto.`;
+  $("#rNum").textContent = r ? `${r.unidades} ${un}` : "—";
+  $("#rDet").textContent = det;
+  $("#rTot").textContent = r ? "Total: " + brl(r.total) : "";
+  $("#rErr").textContent = err;
+  const ok = !!r && !semEstoque;
+  $("#btnAdd").disabled = !ok; $("#fxBtn").disabled = !ok; $("#btnShare").disabled = !r;
+  $("#btnAdd").textContent = ok ? `Adicionar ${r.unidades} ${un} ao carrinho` : "Adicionar ao carrinho";
+  $("#fxTxt").textContent = r ? `${r.unidades} ${un}, ${brl(r.total)}` : "Confira as medidas";
+  desenhar();
+  porque();
+  renderPrevia();
+}
+
+// ---------- desenho ----------
+const svg = $("#svg");
+const vazio = (W, H, t) => `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" class="mut">${t}</text>`;
+const f2 = (v) => +v.toFixed(2);
+function patPiso(id, t, x, y, sw, sh) {
+  sw = f2(sw); sh = f2(sh);
+  const ax = (f) => f2(f * sw), ay = (f) => f2(f * sh), m = Math.min(sw, sh);
+  let c = "";
+  if (t === "madeira" && Math.max(sw, sh) / m >= 2) {
+    c = `<rect width="${sw}" height="${sh}" fill="#a8754a"/><path d="${sw < sh ? `M${ax(0.35)} 0V${sh}M${ax(0.7)} 0V${sh}` : `M0 ${ay(0.35)}H${sw}M0 ${ay(0.7)}H${sw}`}" stroke="#7d5434" stroke-width=".6" opacity=".5"/><rect width="${sw}" height="${sh}" fill="none" stroke="#6f4a2c" stroke-width="1"/>`;
+  } else if (t === "madeira") {
+    const tons = ["#b07a4f", "#9c6a42", "#b8865b", "#a5724a"];
+    for (let i = 0; i < 4; i++) {
+      const yy = f2((i * sh) / 4), hh = f2(sh / 4), off = i % 2 ? ax(0.5) : 0;
+      c += `<rect y="${yy}" width="${sw}" height="${hh}" fill="${tons[i]}"/><path d="M${off} ${yy}v${hh}M0 ${yy}h${sw}" stroke="#6f4a2c" stroke-width="1"/><path d="M${ax(0.08)} ${f2(yy + hh * 0.45)}h${ax(0.3)}M${ax(0.58)} ${f2(yy + hh * 0.6)}h${ax(0.3)}" stroke="#6f4a2c" stroke-width=".6" opacity=".45"/>`;
+    }
+  } else {
+    const base = { areia: "#e8d8ba", marmore: "#efedea", cimento: "#a3a29d" }[t];
+    const junta = { areia: "#c9b28a", marmore: "#d2cec8", cimento: "#8c8b86" }[t];
+    c = `<rect width="${sw}" height="${sh}" fill="${base}"/>`;
+    if (t === "marmore") c += `<path d="M0 ${ay(0.32)}C${ax(0.3)} ${ay(0.18)} ${ax(0.55)} ${ay(0.6)} ${sw} ${ay(0.42)}M${ax(0.18)} ${sh}C${ax(0.32)} ${ay(0.72)} ${ax(0.62)} ${ay(0.82)} ${ax(0.78)} ${ay(0.5)}" fill="none" stroke="#b5b1aa" stroke-width="1.1"/>`;
+    if (t === "cimento") c += [[0.2, 0.3], [0.7, 0.15], [0.45, 0.7], [0.85, 0.8], [0.1, 0.85], [0.6, 0.45]].map(([u, v], i) => `<circle cx="${ax(u)}" cy="${ay(v)}" r="${f2(Math.max(m * 0.025, 0.8))}" fill="${i % 2 ? "#8f8e89" : "#b9b8b3"}"/>`).join("");
+    c += `<rect width="${sw}" height="${sh}" fill="none" stroke="${junta}" stroke-width="1"/>`;
+  }
+  return `<pattern id="${id}" x="${f2(x)}" y="${f2(y)}" width="${sw}" height="${sh}" patternUnits="userSpaceOnUse">${c}</pattern>`;
+}
+function patPapel(id, t, x, y, w) {
+  const h = f2(w * 1.25), a = (f) => f2(f * w);
+  let c;
+  if (t === "folhagem") c = `<rect width="${w}" height="${h}" fill="#2f6b45"/><path d="M${a(0.12)} ${a(0.62)}c${a(0.1)} -${a(0.34)} ${a(0.42)} -${a(0.46)} ${a(0.6)} -${a(0.46)} -${a(0.05)} ${a(0.3)} -${a(0.28)} ${a(0.5)} -${a(0.6)} ${a(0.46)}z" fill="#fff" opacity=".2"/><path d="M${a(0.3)} ${a(1.18)}c${a(0.08)} -${a(0.28)} ${a(0.36)} -${a(0.38)} ${a(0.52)} -${a(0.38)} -${a(0.04)} ${a(0.25)} -${a(0.24)} ${a(0.42)} -${a(0.52)} ${a(0.38)}z" fill="#fff" opacity=".13"/>`;
+  else if (t === "listras") c = `<rect width="${w}" height="${h}" fill="#efe6d6"/><rect x="${a(0.34)}" width="${a(0.32)}" height="${h}" fill="#8fae9a"/>`;
+  else if (t === "geometrico") c = `<rect width="${w}" height="${h}" fill="#f1e9dc"/><polygon points="${a(0.5)},${a(0.18)} ${a(0.82)},${f2(h / 2)} ${a(0.5)},${f2(h - w * 0.18)} ${a(0.18)},${f2(h / 2)}" fill="#c46a4a"/>`;
+  else c = `<rect width="${w}" height="${h}" fill="#cfc8bd"/><path d="M0 ${f2(h * 0.5)}h${w}" stroke="#c4bdb1" stroke-width=".6"/>`;
+  return `<pattern id="${id}" x="${f2(x)}" y="${f2(y)}" width="${f2(w)}" height="${h}" patternUnits="userSpaceOnUse">${c}</pattern>`;
+}
+function patRodape(id, t, x, y, h) {
+  const w = 40;
+  let c;
+  if (t === "madeira") c = `<rect width="${w}" height="${h}" fill="#a8754a"/><path d="M0 ${f2(h * 0.35)}C${w * 0.3} ${f2(h * 0.25)} ${w * 0.6} ${f2(h * 0.45)} ${w} ${f2(h * 0.35)}M0 ${f2(h * 0.7)}C${w * 0.4} ${f2(h * 0.62)} ${w * 0.7} ${f2(h * 0.8)} ${w} ${f2(h * 0.7)}" stroke="#7f5533" stroke-width=".8" fill="none"/>`;
+  else {
+    const pr = t === "preto", b = pr ? "#2a2a2c" : "#f2f1ee", hi = pr ? "#4a4a4f" : "#ffffff", sh = pr ? "#1b1b1d" : "#d6d3cc";
+    c = `<rect width="${w}" height="${h}" fill="${b}"/><rect width="${w}" height="${f2(h * 0.2)}" fill="${hi}"/><rect y="${f2(h * 0.8)}" width="${w}" height="${f2(h * 0.2)}" fill="${sh}"/>`;
+  }
+  return `<pattern id="${id}" x="${f2(x)}" y="${f2(y)}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${c}</pattern>`;
+}
+const ST = 'stroke="#3a3d44" stroke-width="1.5"';
+const LIVRE = 'fill="#f2efe9" fill-opacity=".88" stroke="#3a3d44" stroke-width="1.6" stroke-dasharray="6 4"';
+function objTopo(id, x, y, w, h) {
+  const r = (xx, yy, ww, hh, fill, rx = 3) => `<rect x="${f2(xx)}" y="${f2(yy)}" width="${f2(Math.max(ww, 1))}" height="${f2(Math.max(hh, 1))}" rx="${rx}" fill="${fill}" ${ST}/>`;
+  if (id === "livre") return `<rect x="${f2(x)}" y="${f2(y)}" width="${f2(Math.max(w, 1))}" height="${f2(Math.max(h, 1))}" rx="4" ${LIVRE}/>`;
+  if (id === "cama") return r(x, y, w, h, "#f7f5f1", 5) + r(x + w * 0.08, y + h * 0.05, w * 0.38, h * 0.13, "#fff") + r(x + w * 0.54, y + h * 0.05, w * 0.38, h * 0.13, "#fff") + r(x, y + h * 0.36, w, h * 0.64, "#9fb4e8", 5);
+  if (id === "sofa") return r(x, y, w, h, "#cfc6b5", 6) + r(x, y, w, h * 0.26, "#bdb29d", 6) + r(x, y, w * 0.09, h, "#bdb29d", 6) + r(x + w * 0.91, y, w * 0.09, h, "#bdb29d", 6) + `<path d="M${f2(x + w * 0.37)} ${f2(y + h * 0.26)}V${f2(y + h)}M${f2(x + w * 0.63)} ${f2(y + h * 0.26)}V${f2(y + h)}" stroke="#3a3d44" stroke-width="1" opacity=".6"/>`;
+  const roda = (xx, yy) => `<rect x="${f2(xx)}" y="${f2(yy)}" width="${f2(w * 0.14)}" height="${f2(h * 0.12)}" rx="2" fill="#2a2a2c"/>`;
+  return roda(x + w * 0.14, y - h * 0.06) + roda(x + w * 0.72, y - h * 0.06) + roda(x + w * 0.14, y + h * 0.94) + roda(x + w * 0.72, y + h * 0.94) + r(x, y, w, h, "#d8dde6", Math.min(h * 0.3, 14)) + r(x + w * 0.3, y + h * 0.12, w * 0.4, h * 0.76, "#aeb8c8", 6) + `<path d="M${f2(x + w * 0.7)} ${f2(y + h * 0.12)}L${f2(x + w * 0.8)} ${f2(y + h * 0.2)}V${f2(y + h * 0.8)}L${f2(x + w * 0.7)} ${f2(y + h * 0.88)}Z" fill="#7d8aa0" ${ST}/>`;
+}
+// Desenha o objeto de frente, esticando o desenho padrão até o tamanho escolhido.
+function objFrente(o, x, chao, k) {
+  const id = o.id, kx = k * (o.w / o.base[2]), ky = k * (o.h / o.base[3]);
+  const X = (m) => f2(x + m * kx), Y = (m) => f2(chao - m * ky), Lx = (m) => f2(m * kx), Ly = (m) => f2(m * ky);
+  const r = (x0, y1, ww, hh, fill, rx = 2) => `<rect x="${X(x0)}" y="${Y(y1)}" width="${Lx(ww)}" height="${Ly(hh)}" rx="${rx}" fill="${fill}" ${ST}/>`;
+  if (id === "livre") return `<rect x="${X(0)}" y="${Y(1)}" width="${Lx(1)}" height="${Ly(1)}" rx="4" ${LIVRE}/>`;
+  if (id === "pessoa") {
+    const c = 'fill="#1b1d22" stroke="#fff" stroke-width="1.2"';
+    return `<g><rect x="${X(0.08)}" y="${Y(0.92)}" width="${Lx(0.15)}" height="${Ly(0.92)}" rx="3" ${c}/><rect x="${X(0.27)}" y="${Y(0.92)}" width="${Lx(0.15)}" height="${Ly(0.92)}" rx="3" ${c}/><rect x="${X(-0.02)}" y="${Y(1.42)}" width="${Lx(0.08)}" height="${Ly(0.6)}" rx="3" ${c}/><rect x="${X(0.44)}" y="${Y(1.42)}" width="${Lx(0.08)}" height="${Ly(0.6)}" rx="3" ${c}/><rect x="${X(0.04)}" y="${Y(1.47)}" width="${Lx(0.42)}" height="${Ly(0.58)}" rx="${Lx(0.07)}" ${c}/><circle cx="${X(0.25)}" cy="${Y(1.59)}" r="${Lx(0.11)}" ${c}/></g>`;
+  }
+  if (id === "porta") return r(0, 2.1, 0.8, 2.1, "#f2efe9") + r(0.1, 1.95, 0.6, 0.8, "#e6e1d8") + r(0.1, 1.0, 0.6, 0.85, "#e6e1d8") + `<circle cx="${X(0.68)}" cy="${Y(1.02)}" r="${f2(Math.max(Lx(0.03), 2))}" fill="#3a3d44"/>`;
+  return r(0.15, 0.85, 1.8, 0.45, "#d9d2c5", 4) + r(0, 0.45, 2.1, 0.33, "#cfc6b5", 4) + r(0, 0.65, 0.2, 0.53, "#c3b9a6", 4) + r(1.9, 0.65, 0.2, 0.53, "#c3b9a6", 4) + r(0.12, 0.12, 0.08, 0.12, "#3a3d44", 1) + r(1.9, 0.12, 0.08, 0.12, "#3a3d44", 1);
+}
+function desenhar() {
+  const W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const r = S.ultimo, m = modo();
+  let out;
+  if (!r) out = vazio(W, H, "Confira as medidas para ver o desenho");
+  else if (m === "area") out = dArea(W, H);
+  else if (m === "rolo") out = dRolo(W, H, r);
+  else out = dLinear(W, H, r);
+  svg.innerHTML = out;
+}
+function dArea(W, H) {
+  const s = S.piso, pl = n(P.piso.cfg.peca) > 0 ? n(P.piso.cfg.peca) : 0.6, pc = n(P.piso.cfg.peca2) > 0 ? n(P.piso.cfg.peca2) : pl, tex = texAtual(), ref = refAtual();
+  const rooms = s.entrada === "medir" ? s.areas.map((a) => [n(a[0]), n(a[1])]) : [[Math.sqrt(n(s.m2)), Math.sqrt(n(s.m2))]];
+  const pad = 24, gap = W < 520 ? 16 : 28, lab = 34;
+  const somaL = rooms.reduce((t, a) => t + a[0], 0), maxC = Math.max(...rooms.map((a) => a[1]));
+  const ow = ref ? ref.w + 0.25 : 0, oh = ref ? ref.h + 0.25 : 0;
+  const k = Math.min((W - 2 * pad - gap * (rooms.length - 1)) / Math.max(somaL, ow), (H - 2 * pad - lab) / Math.max(maxC, oh));
+  let x = (W - Math.max(somaL * k + gap * (rooms.length - 1), ow * k)) / 2;
+  const base = (H - lab + Math.max(maxC, oh) * k) / 2;
+  let defs = "", out = "", obj = "";
+  rooms.forEach((a, i) => {
+    const w = a[0] * k, h = a[1] * k, y = base - h;
+    defs += patPiso("tp" + i, tex, x, y, Math.max(pl * k, 3), Math.max(pc * k, 3));
+    out += `<rect x="${f2(x)}" y="${f2(y)}" width="${f2(w)}" height="${f2(h)}" fill="url(#tp${i})"/><rect class="ol" x="${f2(x)}" y="${f2(y)}" width="${f2(w)}" height="${f2(h)}"/>`;
+    const rot = s.entrada === "m2" || w < 96 ? `${fmt(a[0] * a[1], 1)} m²` : `${fmt(a[0])} × ${fmt(a[1])} m`;
+    out += `<text x="${f2(x + w / 2)}" y="${f2(base + 24)}" text-anchor="middle">${rot}</text>`;
+    if (i === 0 && ref) obj = objTopo(ref.id, x + 0.25 * k, base - 0.25 * k - ref.h * k, ref.w * k, ref.h * k);
+    x += w + gap;
+  });
+  return `<defs>${defs}</defs>${out}${obj}`;
+}
+function dRolo(W, H, r) {
+  const s = S.papel, L = n(s.larg), A = n(s.alt), lr = n(P.papel.cfg.largura), ref = refAtual();
+  const pad = 24, top = 48, bot = 42, larg = r.faixas * lr;
+  const k = Math.min((W - 2 * pad) / Math.max(larg, ref ? ref.w + 0.3 : 0), (H - top - bot) / Math.max(A, ref ? ref.h : 0));
+  const x0 = (W - larg * k) / 2, y0 = top + (H - top - bot - A * k) / 2, ww = L * k, wh = A * k, sw = lr * k;
+  let out = `<defs>${patPapel("tpp", texAtual(), x0, y0, sw)}</defs><rect x="${f2(x0)}" y="${f2(y0)}" width="${f2(larg * k)}" height="${f2(wh)}" fill="url(#tpp)"/>`;
+  let costuras = "";
+  for (let i = 1; i < r.faixas; i++) costuras += `M${f2(x0 + i * sw)} ${f2(y0)}v${f2(wh)}`;
+  out += `<path d="${costuras}" stroke="#fff" stroke-opacity=".55" stroke-width="1"/>`;
+  if (larg * k - ww > 0.5) out += `<rect class="hz" x="${f2(x0 + ww)}" y="${f2(y0)}" width="${f2(larg * k - ww)}" height="${f2(wh)}"/>`;
+  out += `<rect class="ol" x="${f2(x0)}" y="${f2(y0)}" width="${f2(ww)}" height="${f2(wh)}"/>`;
+  for (let j = 0; j < r.unidades; j++) {
+    const ini = j * r.faixasPorRolo, fim = Math.min(r.faixas, ini + r.faixasPorRolo), gx = x0 + ini * sw + 2, gw = (fim - ini) * sw - 4;
+    out += `<path class="k${j % 2}" d="M${f2(gx)} ${f2(y0 - 4)}v-8h${f2(Math.max(gw, 1))}v8"/>`;
+    const t = gw >= 64 ? `Rolo ${j + 1}` : gw >= 18 ? String(j + 1) : "";
+    if (t) out += `<text x="${f2(gx + gw / 2)}" y="${f2(y0 - 18)}" text-anchor="middle">${t}</text>`;
+  }
+  if (ref) out += objFrente(ref, x0 + 0.3 * k, y0 + wh, k);
+  out += `<text x="${f2(x0 + ww / 2)}" y="${f2(y0 + wh + 28)}" text-anchor="middle">${fmt(L)} × ${fmt(A)} m</text>`;
+  return out;
+}
+function dLinear(W, H, r) {
+  const bar = n(P.rodape.cfg.comprimento), pad = 24, ref = refAtual();
+  const k = (W - 2 * pad) / Math.max(r.comprimentoComprado, ref ? ref.w : 0);
+  const y = H / 2 - (ref ? 40 : 10), h = 30;
+  let out = `<defs>${patRodape("tr", texAtual(), pad, y, h)}</defs>`;
+  out += `<path class="need" d="M${pad} ${y - 22}H${f2(pad + r.comprimentoComPerda * k)}M${pad} ${y - 30}V${y - 14}M${f2(pad + r.comprimentoComPerda * k)} ${y - 30}V${y - 14}"/>`;
+  out += `<text x="${pad}" y="${y - 40}">Você precisa de ${fmt(r.comprimentoComPerda)} m</text>`;
+  for (let i = 0; i < r.unidades; i++) {
+    const bx = f2(pad + i * bar * k), bw = f2(Math.max(bar * k - 2, 1));
+    out += `<rect x="${bx}" y="${y}" width="${bw}" height="${h}" rx="3" fill="url(#tr)" stroke="#8d8a83" stroke-width="1"/>`;
+    if (i % 2) out += `<rect x="${bx}" y="${y}" width="${bw}" height="${h}" rx="3" fill="#000" opacity=".08"/>`;
+  }
+  const sobra = (r.comprimentoComprado - r.comprimentoComPerda) * k;
+  if (sobra > 0.5) out += `<rect class="hz" x="${f2(pad + r.comprimentoComPerda * k)}" y="${y}" width="${f2(sobra)}" height="${h}"/>`;
+  out += `<text x="${pad}" y="${y + h + 28}">${r.unidades} ${plural(P.rodape, r.unidades)} de ${fmt(bar)} m</text>`;
+  out += `<text x="${f2(pad + r.comprimentoComprado * k)}" y="${y + h + 52}" text-anchor="end" class="mut">sobra ${fmt(r.comprimentoComprado - r.comprimentoComPerda)} m</text>`;
+  if (ref) {
+    const oy = y + h + 72, ow = ref.w * k, rotulo = `${ref.nome}: ${ref.desc}`, cabe = W - pad - (pad + ow) > rotulo.length * 7.5 + 12;
+    out += ref.id === "livre" ? `<rect x="${pad}" y="${oy}" width="${f2(ow)}" height="22" rx="11" ${LIVRE}/>` : `<rect x="${pad}" y="${oy}" width="${f2(ow)}" height="22" rx="11" fill="#e9e4da" ${ST}/>`;
+    out += cabe ? `<text x="${f2(pad + ow + 10)}" y="${oy + 16}">${rotulo}</text>` : `<text x="${pad}" y="${oy + 44}">${rotulo}</text>`;
+  }
+  return out;
+}
+function porque() {
+  const c = P.papel.cfg, s = S.papel;
+  try {
+    const d = { larguraParede: n(s.larg), alturaParede: n(s.alt), larguraRolo: n(c.largura), comprimentoRolo: n(c.comprimento) };
+    const r = calcularRolo({ ...d, rapportCm: n0(c.rapport), margemCm: n0(c.margem), precoUnitario: P.papel.preco });
+    const ing = porArea(d), falta = r.faixas - ing * r.faixasPorRolo;
+    let t = `Na parede de ${fmt(d.larguraParede)} × ${fmt(d.alturaParede)} m, cada faixa precisa de ${fmt(r.comprimentoFaixa)} m: a altura, mais o encaixe do desenho e a margem de corte. Um rolo de ${fmt(d.comprimentoRolo)} m rende só ${r.faixasPorRolo} ${r.faixasPorRolo === 1 ? "faixa inteira" : "faixas inteiras"}, e a parede pede ${r.faixas}.`;
+    t += ing < r.unidades ? ` Dividindo a área da parede pela área do rolo, dá ${ing} ${ing === 1 ? "rolo" : "rolos"}, e na hora de colar faltariam ${falta} ${falta === 1 ? "faixa" : "faixas"}. É o erro que um concorrente tem nas avaliações.` : " Nessas medidas as duas contas batem, mas na maioria das paredes a conta por área dá menos rolos do que o necessário.";
+    $("#pq").textContent = t;
+    const max = Math.max(ing, r.unidades);
+    $("#cmp").innerHTML = [["Conta por área", ing, "var(--mut)"], ["Conta por faixas, deste app", r.unidades, "var(--leaf)"]].map(([rot, v, cor]) => `<div><div class="rt"><span>${rot}</span><strong class="nw">${v} ${v === 1 ? "rolo" : "rolos"}</strong></div><div class="trilho"><div class="barra" style="width:${(v / max) * 100}%;background:${cor}"></div></div></div>`).join("");
+  } catch (e) {
+    if (!(e instanceof ErroCalculo)) throw e;
+    $("#pq").textContent = "Ajuste as medidas do papel de parede para ver a comparação.";
+    $("#cmp").innerHTML = "";
+  }
+}
+
+// ---------- ações ----------
+let tt;
+function avisar(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2400);
+}
+function adicionar() {
+  const r = S.ultimo, p = P[S.p];
+  if (!r) return;
+  S.carrinho += r.unidades;
+  $("#cartN").textContent = S.carrinho;
+  avisar(`${r.unidades} ${plural(p, r.unidades)} no carrinho`);
+}
+function trocar(k) {
+  S.p = k;
+  renderTabs(); renderProduto(); renderForm(); renderPainel(); renderLojista(); renderFerr(); atualizar();
+}
+["#tabs", "#listaProd"].forEach((s) => $(s).addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b) trocar(b.dataset.p); }));
+$("#plano").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-plano]"); if (!b) return;
+  S.plano = b.dataset.plano; renderPlano(); renderFerr(); renderAuto(); desenhar();
+});
+$("#texs").addEventListener("click", (e) => { const b = e.target.closest("[data-tex]"); if (!b || !premium()) return; S.tex[modo()] = b.dataset.tex; renderFerr(); desenhar(); });
+$("#refOn").addEventListener("change", (e) => { S.ref.on = e.target.checked; renderFerr(); desenhar(); });
+$("#refObj").addEventListener("change", (e) => { S.ref[modo()] = e.target.value; renderRefTam(); renderLegenda(); desenhar(); });
+$("#refTam").addEventListener("input", (e) => {
+  const c = e.target.dataset.rt; if (!c) return;
+  const chave = modo() + ":" + S.ref[modo()];
+  S.refTam[chave] = { ...(S.refTam[chave] || {}), [c]: e.target.value };
+  marcarRefTam(); renderLegenda(); desenhar();
+});
+$("#refTam").addEventListener("click", (e) => {
+  if (e.target.id !== "refReset") return;
+  delete S.refTam[modo() + ":" + S.ref[modo()]];
+  renderRefTam(); renderLegenda(); desenhar();
+});
+$("#form").addEventListener("input", (e) => {
+  const el = e.target, s = S[S.p];
+  if (el.dataset.area !== undefined) s.areas[+el.dataset.area][+el.dataset.i] = el.value;
+  else if (el.dataset.k) s[el.dataset.k] = el.value;
+  atualizar();
+});
+$("#form").addEventListener("click", (e) => {
+  const s = S[S.p], b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.entrada) { s.entrada = b.dataset.entrada; renderForm(); atualizar(); }
+  else if (b.dataset.rm !== undefined) { s.areas.splice(+b.dataset.rm, 1); renderForm(); atualizar(); }
+  else if (b.id === "addArea") { s.areas.push(["", ""]); renderForm(); atualizar(); $("#l" + (s.areas.length - 1)).focus(); }
+});
+$("#ljAbrir").addEventListener("click", () => {
+  LJ_ABERTO = !LJ_ABERTO; renderLojista();
+  if (LJ_ABERTO) { const f = $("#ljEmb input:not([type=checkbox])"); if (f) f.focus(); }
+});
+$("#ljCorpo").addEventListener("input", (e) => {
+  const el = e.target; if (!el.dataset.r) return;
+  R[S.p][el.dataset.r] = el.type === "checkbox" ? el.checked : el.value;
+  if (el.type === "checkbox") renderLojista(); else atualizarLojista();
+  atualizarPainel();
+});
+$("#ljCorpo").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  if (b.dataset.venda) { R[S.p].venda = b.dataset.venda; renderLojista(); atualizarPainel(); }
+  else if (b.id === "ljSalvar") { salvarCfg(); LJ_ABERTO = false; renderLojista(); }
+  else if (b.id === "ljCancelar") { R[S.p] = JSON.parse(RS[S.p]); LJ_ABERTO = false; renderLojista(); renderPainel(); }
+});
+$("#editor").addEventListener("input", (e) => {
+  const el = e.target;
+  if (el.dataset.r) {
+    R[S.p][el.dataset.r] = el.type === "checkbox" ? el.checked : el.value;
+    if (el.type === "checkbox") renderPainel(); else atualizarPainel();
+  } else if (el.dataset.t) { T[el.dataset.t] = el.value; atualizarPainel(); }
+});
+$("#editor").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b || b.disabled) return;
+  if (b.dataset.venda) { R[S.p].venda = b.dataset.venda; renderPainel(); }
+  else if (b.dataset.perda) { R[S.p].perda = b.dataset.perda; renderPainel(); }
+  else if (b.dataset.cat !== undefined) escolher({ c: catalogo()[+b.dataset.cat] });
+  else if (b.id === "salvarCfg") salvarCfg();
+  else if (b.id === "desfazer") { R[S.p] = JSON.parse(RS[S.p]); renderPainel(); avisar("Alterações desfeitas"); }
+});
+const inpA = $("#autoNome");
+let tBlur;
+inpA.addEventListener("input", () => { clearTimeout(tBlur); abrirLista(); });
+inpA.addEventListener("focus", () => { clearTimeout(tBlur); abrirLista(); });
+inpA.addEventListener("blur", () => { tBlur = setTimeout(fecharLista, 150); });
+inpA.addEventListener("keydown", (e) => {
+  const aberta = !$("#autoLista").hidden;
+  if (e.key === "ArrowDown" && !aberta) { abrirLista(); e.preventDefault(); return; }
+  if (e.key === "Escape") { fecharLista(); return; }
+  if (!aberta || !AC.itens.length) return;
+  if (e.key === "ArrowDown") { AC.ativo = (AC.ativo + 1) % AC.itens.length; desenharLista(); e.preventDefault(); }
+  else if (e.key === "ArrowUp") { AC.ativo = (AC.ativo - 1 + AC.itens.length) % AC.itens.length; desenharLista(); e.preventDefault(); }
+  else if (e.key === "Enter" && AC.ativo >= 0) { escolher(AC.itens[AC.ativo]); e.preventDefault(); }
+});
+$("#autoLista").addEventListener("mousedown", (e) => e.preventDefault());
+$("#autoLista").addEventListener("click", (e) => { const li = e.target.closest("[data-i]"); if (li) escolher(AC.itens[+li.dataset.i]); });
+$("#btnAdd").addEventListener("click", adicionar);
+$("#fxBtn").addEventListener("click", adicionar);
+// ---------- compartilhar ----------
+// O código usa só letras, números e hífens: "sim-piso-m-3x4e2v5x2-p10-tmadeira-ocama"
+// (v = vírgula, x = largura × comprimento, e = próximo cômodo). No app real ele vai em ?sim= no link do produto.
+const SLUG = { piso: "porcelanato-acetinado-areia-60x60", papel: "papel-de-parede-folhagem-verde", rodape: "rodape-poliestireno-branco-7cm" };
+const INICIAL = JSON.stringify({ piso: S.piso, papel: S.papel, rodape: S.rodape, tex: S.tex, ref: S.ref, refTam: S.refTam });
+const enc = (v) => String(+n0(v).toFixed(3)).replace(".", "v");
+const dec = (s) => (/^\d+(v\d+)?$/.test(s || "") ? s.replace("v", ",") : null);
+let meuHash = "";
+function codificar() {
+  const k = S.p, m = P[k].modo, s = S[k], partes = ["sim", k];
+  if (k === "piso") {
+    if (s.entrada === "medir") partes.push("m", s.areas.map((a) => enc(a[0]) + "x" + enc(a[1])).join("e"));
+    else partes.push("a", enc(s.m2));
+    partes.push("p" + enc(s.perda));
+  } else if (k === "papel") partes.push(enc(s.larg), enc(s.alt));
+  else partes.push(enc(s.comp), "p" + enc(s.perda));
+  partes.push("t" + S.tex[m], "o" + (S.ref.on ? S.ref[m] : "0"));
+  const b = REF[m].find((r) => r[0] === S.ref[m]);
+  if (S.ref.on && b) { const o = medidaRef(m, b); if (o.mudou) partes.push("s" + enc(o.w) + "x" + enc(o.h)); }
+  return partes.join("-");
+}
+function decodificar(cod) {
+  const p = String(cod).split("-");
+  if (p[0] !== "sim" || !P[p[1]]) return null;
+  const k = p[1], m = P[k].modo, d = { p: k, s: {} };
+  let i = 2;
+  const perda = () => (p[i] || "").startsWith("p") ? dec(p[i++].slice(1)) : null;
+  if (k === "piso") {
+    const ent = p[i++];
+    if (ent === "m") {
+      const areas = (p[i++] || "").split("e").map((r) => r.split("x").map(dec));
+      if (!areas.length || areas.some((a) => a.length !== 2 || a.includes(null))) return null;
+      d.s = { entrada: "medir", areas };
+    } else if (ent === "a") {
+      const m2 = dec(p[i++]); if (!m2) return null;
+      d.s = { entrada: "m2", m2 };
+    } else return null;
+    const pe = perda(); if (pe) d.s.perda = pe;
+  } else if (k === "papel") {
+    const larg = dec(p[i++]), alt = dec(p[i++]); if (!larg || !alt) return null;
+    d.s = { larg, alt };
+  } else {
+    const comp = dec(p[i++]); if (!comp) return null;
+    d.s = { comp }; const pe = perda(); if (pe) d.s.perda = pe;
+  }
+  const t = (p[i] || "").startsWith("t") ? p[i++].slice(1) : "", o = (p[i] || "").startsWith("o") ? p[i++].slice(1) : "";
+  d.tex = TEX[m].some((x) => x[0] === t) ? t : null;
+  d.ref = o === "0" ? false : REF[m].some((x) => x[0] === o) ? o : null;
+  if ((p[i] || "").startsWith("s")) {
+    const tam = p[i++].slice(1).split("x").map(dec);
+    if (tam.length === 2 && !tam.includes(null) && tam.every((v) => TAM_OK(n(v)))) d.tam = { w: tam[0], h: tam[1] };
+  }
+  return d;
+}
+function zerarEstado() {
+  const ini = JSON.parse(INICIAL);
+  Object.assign(S, { piso: ini.piso, papel: ini.papel, rodape: ini.rodape, tex: ini.tex, ref: ini.ref, refTam: ini.refTam });
+}
+function aplicar(d) {
+  zerarEstado();
+  Object.assign(S[d.p], d.s);
+  const m = P[d.p].modo;
+  if (d.tex) S.tex[m] = d.tex;
+  if (d.ref === false) S.ref.on = false;
+  else if (d.ref) { S.ref.on = true; S.ref[m] = d.ref; if (d.tam) S.refTam[m + ":" + d.ref] = d.tam; }
+  trocar(d.p);
+  $("#recebida").hidden = false;
+  window.scrollTo({ top: 0 });
+}
+// Abas: #loja, #painel, #planos, #como-calcula. Um link de simulação (#sim-...) abre a aba da loja.
+const VIEWS = ["loja", "painel", "planos", "como-calcula"];
+function mostrar(v) {
+  if (!VIEWS.includes(v)) v = "loja";
+  VIEWS.forEach((x) => { $("#v-" + x).hidden = x !== v; });
+  document.querySelectorAll(".abas a").forEach((a) => { if (a.dataset.v === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  $(".fixa").hidden = v !== "loja";
+  if (v === "loja") { renderLojista(); desenhar(); }
+  if (v === "painel") renderPainel();
+}
+function lerHash() {
+  const h = location.hash.slice(1);
+  if (h.startsWith("sim-")) {
+    mostrar("loja");
+    if (h !== meuHash) { const d = decodificar(h); if (d) aplicar(d); }
+    return;
+  }
+  mostrar(h || "loja");
+  window.scrollTo({ top: 0 });
+}
+function resumo() {
+  const p = P[S.p], s = S[S.p], r = S.ultimo, m = p.modo;
+  let med;
+  if (S.p === "piso") med = s.entrada === "medir" ? `${s.areas.length} ${s.areas.length === 1 ? "cômodo" : "cômodos"} (${s.areas.map((a) => `${fmt(n(a[0]))} × ${fmt(n(a[1]))} m`).join(" e ")})` : `${fmt(n(s.m2))} m²`;
+  else if (S.p === "papel") med = `${fmt(n(s.larg))} m de parede com ${fmt(n(s.alt))} m de altura`;
+  else med = `${fmt(n(s.comp))} m de parede`;
+  let t = `${p.nome} para ${med}: ${r.unidades} ${plural(p, r.unidades)}, ${brl(r.total)}.`;
+  if (premium()) {
+    const tx = TEX[m].find((x) => x[0] === S.tex[m]), ref = refAtual();
+    t += ` Textura ${tx[1].toLowerCase()}${ref ? `, comparando com ${ref.nome.toLowerCase()} (${ref.desc})` : ""}.`;
+  }
+  return t;
+}
+function abrirShare() {
+  const r = S.ultimo; if (!r) return;
+  const cod = codificar(), p = P[S.p];
+  meuHash = cod;
+  try { location.hash = cod; } catch (e) { /* alguns visualizadores não guardam o endereço */ }
+  const link = `https://sua-loja.com.br/produtos/${SLUG[S.p]}?sim=${cod.slice(4)}`;
+  $("#mLink").value = link;
+  $("#mResumo").textContent = resumo();
+  $("#mZap").href = "https://wa.me/?text=" + encodeURIComponent(`Fiz uma simulação: ${r.unidades} ${plural(p, r.unidades)} de ${p.nome}. Dá uma olhada: ${link}`);
+  $("#modal").hidden = false;
+  $("#mCopiar").focus();
+}
+function fecharShare() { $("#modal").hidden = true; $("#btnShare").focus(); }
+$("#btnShare").addEventListener("click", abrirShare);
+$("#mFechar").addEventListener("click", fecharShare);
+$("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") fecharShare(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#modal").hidden) fecharShare(); });
+$("#mCopiar").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("#mLink").value); avisar("Link copiado"); }
+  catch (e) { $("#mLink").select(); avisar("Selecione o link e copie"); }
+});
+$("#mVer").addEventListener("click", () => {
+  const d = decodificar(meuHash);
+  $("#modal").hidden = true;
+  if (d) { aplicar(d); avisar("Assim a outra pessoa vê a simulação"); }
+});
+$("#zerar").addEventListener("click", () => {
+  zerarEstado(); meuHash = "";
+  try { if (location.hash) location.hash = ""; } catch (e) { /* ignora */ }
+  $("#recebida").hidden = true; trocar(S.p);
+});
+window.addEventListener("hashchange", lerHash);
+
+/* Modo escuro */
+const raiz = document.documentElement, TB = $("#tema"), mqEsc = matchMedia("(prefers-color-scheme: dark)");
+const LUA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>';
+const SOL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const escuro = () => raiz.dataset.theme ? raiz.dataset.theme === "dark" : mqEsc.matches;
+function iconeTema() {
+  const e = escuro(), rot = e ? "Ativar modo claro" : "Ativar modo escuro";
+  TB.innerHTML = e ? SOL : LUA; TB.setAttribute("aria-label", rot); TB.title = rot;
+}
+TB.addEventListener("click", () => {
+  raiz.dataset.theme = escuro() ? "light" : "dark";
+  try { localStorage.setItem("medida-certa-tema", raiz.dataset.theme); } catch (e) { /* o visualizador não guarda dados */ }
+  iconeTema(); desenhar();
+});
+mqEsc.addEventListener("change", iconeTema);
+iconeTema();
+
+const ro = new ResizeObserver(() => desenhar());
+ro.observe($("#fig"));
+renderPlano();
+trocar("piso");
+lerHash();
+}
+</script>
+</body>
+</html>

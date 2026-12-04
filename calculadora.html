@@ -11,7 +11,7 @@
 /* VOICE everyday tool, a working prototype a shopper and a merchant both try
    IDEA a building-supply store's product page with a measuring sheet built in
    PICTURE the live plan: rooms tiled to scale, a wall cut into wallpaper strips by roll, baseboard bars end to end, with textures and a reference object
-   COLOUR white ground, near-black ink, azulejo cobalt leading, sand for floors, leaf green for wallpaper, gold only for Premium
+   COLOUR white ground, near-black ink, azulejo cobalt leading, sand for floors, leaf green for wallpaper, gold for the price
    TYPE Archivo wide 800 for titles and the result, Archivo for text
    LAYOUT laptop: live plan left, product + calculator right; phone: title, plan, calculator, sticky result bar */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f1115);--ink:light-dark(#15171c,#eef0f4);--mut:light-dark(#596070,#a5acb9);--line:light-dark(#dfe2e8,#2b2f38);--panel:light-dark(#f4f5f7,#181b22);--acc:light-dark(#1f4fd1,#7b9bff);--on:light-dark(#fff,#0f1115);--sand:light-dark(#e8d8ba,#6b5a3f);--sand2:light-dark(#c9b28a,#8f7a56);--leaf:light-dark(#2f6b45,#5fae7a);--warn:light-dark(#b42318,#ff8f80);--pro:light-dark(#8a5a00,#f2c14e);--probg:light-dark(#fff3d6,#3a2d10)}
@@ -62,9 +62,8 @@ button,input,select{font:inherit}
       <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="var(--acc)"/><rect x="8" y="8" width="8" height="8" rx="2" fill="var(--on)"/><rect x="18" y="8" width="8" height="8" rx="2" fill="var(--on)"/><rect x="8" y="18" width="8" height="8" rx="2" fill="var(--on)"/><rect x="18" y="18" width="8" height="8" rx="2" fill="var(--on)" opacity=".45"/></svg>
       <h1>Calculadora de medidas<small>Protótipo do app para a Nuvemshop</small></h1>
     </div>
-    <nav class="abas" aria-label="Partes da demo"><a href="#loja" data-v="loja">Na loja</a><a href="#painel" data-v="painel">Painel de produtos</a><a href="#planos" data-v="planos">Planos</a><a href="#como-calcula" data-v="como-calcula">Como calcula</a></nav>
-    <div class="plano"><span>Plano do lojista</span>
-      <div class="seg" id="plano" role="group" aria-label="Plano do lojista"><button type="button" data-plano="gratis">Grátis</button><button type="button" class="p" data-plano="premium">Premium</button></div>
+    <nav class="abas" aria-label="Partes da demo"><a href="#loja" data-v="loja">Na loja</a><a href="#painel" data-v="painel">Painel de produtos</a><a href="#preco" data-v="preco">Preço</a><a href="#como-calcula" data-v="como-calcula">Como calcula</a></nav>
+    <div class="plano">
       <button class="tema" id="tema" type="button"></button>
     </div>
   </div>
@@ -197,13 +196,12 @@ code{font-size:13px;overflow-wrap:anywhere}
         <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Desenho das medidas"></svg></div>
         <p class="legenda" id="legenda"></p>
         <div class="ferr">
-          <div class="grupo"><span class="rot">Textura<em class="pro">Premium</em></span><div class="grupo" id="texs" role="group" aria-label="Textura do desenho"></div></div>
+          <div class="grupo"><span class="rot">Textura</span><div class="grupo" id="texs" role="group" aria-label="Textura do desenho"></div></div>
           <div class="grupo">
-            <label class="liga" for="refOn"><input type="checkbox" id="refOn" role="switch">Comparar com objeto<em class="pro">Premium</em></label>
+            <label class="liga" for="refOn"><input type="checkbox" id="refOn" role="switch">Comparar com objeto</label>
             <select id="refObj" aria-label="Objeto de comparação"></select>
             <span class="grupo" id="refTam"></span>
           </div>
-          <p class="lock" id="lock">No plano Grátis o desenho fica com a textura padrão e sem objeto de comparação.</p>
         </div>
       </div>
       <div class="prod">
@@ -229,13 +227,12 @@ code{font-size:13px;overflow-wrap:anywhere}
             <p class="erro" id="rErr"></p>
             <button type="button" class="add" id="btnAdd">Adicionar ao carrinho</button>
             <button type="button" class="share" id="btnShare"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="15" cy="4" r="2.6" fill="currentColor"/><circle cx="5" cy="10" r="2.6" fill="currentColor"/><circle cx="15" cy="16" r="2.6" fill="currentColor"/><path d="M7 9 13 5M7 11l6 4" stroke="currentColor" stroke-width="1.6"/></svg>Compartilhar simulação</button>
-            <p class="selo" id="selo"><svg viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="4" fill="var(--acc)"/><path d="M4 11h8M4 8h8M4 5h5" stroke="var(--on)" stroke-width="1.6"/></svg>Calculadora grátis por <b>Medida Certa</b></p>
           </div>
         </div>
-        <p class="nota" style="margin-top:12px">No app real, o botão envia o evento <code>cart:add</code> do NubeSDK com a quantidade calculada. O selo aparece só no plano Grátis e leva para a página do app na loja de aplicativos.</p>
+        <p class="nota" style="margin-top:12px">No app real, o botão envia o evento <code>cart:add</code> do NubeSDK com a quantidade calculada.</p>
       </div>
     </div>
-    <p class="nota" style="margin-top:16px">Loja, produtos, preços e o nome Medida Certa são exemplos.</p>
+    <p class="nota" style="margin-top:16px">Loja, produtos e preços são exemplos.</p>
   </div>
 </main>
 </div>
@@ -361,7 +358,6 @@ code{font-size:13px;overflow-wrap:anywhere}
   <div class="wrap">
     <h2 class="ptit">Painel de produtos</h2>
     <p class="intro">Para cada produto, o lojista informa o que vem na embalagem. A calculadora da loja usa esses dados. Nada muda na loja até ele salvar.</p>
-    <div class="upsell" id="upsell"><b>Você está no plano Grátis</b><span>Seus clientes veem o selo “Calculadora grátis por Medida Certa”. O Premium tira o selo e libera textura, objeto de comparação e os formatos prontos.</span></div>
     <div class="adm">
       <aside class="prods">
         <h3>Produtos da loja</h3>
@@ -374,7 +370,7 @@ code{font-size:13px;overflow-wrap:anywhere}
           <h3>O que vem na embalagem?</h3>
           <p class="ajuda">Copie da caixa ou da etiqueta do produto.</p>
           <div class="atalho">
-            <p class="atit">Usados recentemente<em class="pro">Premium</em></p>
+            <p class="atit">Usados recentemente</p>
             <div class="chips" id="populares" role="group" aria-label="Formatos mais usados"></div>
             <div class="combo">
               <span class="in"><input id="autoNome" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="autoLista" aria-autocomplete="list" aria-label="Buscar formato pronto" placeholder="Ou busque um formato pronto: 80x80, vinílico…"></span>
@@ -403,26 +399,32 @@ code{font-size:13px;overflow-wrap:anywhere}
 .planos .s{color:var(--leaf);font-weight:700}
 .planos .n{color:var(--mut)}
 @media(max-width:600px){.planos th,.planos td{padding:10px 4px;font-size:14px}}
+.preco{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+.valor{margin:22px 0 4px;font-size:18px;color:var(--mut)}.valor b{display:block;font-size:clamp(44px,6vw,64px);font-weight:800;font-variation-settings:"wdth" 112;letter-spacing:-.02em;line-height:1;color:var(--ink)}
+.inclui{list-style:none;margin:0;padding:22px;background:var(--panel);border-radius:16px;display:grid;gap:12px}
+.inclui li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start}
+.inclui li::before{content:"";width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--leaf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.5l2.6 2.5L13 6.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+@media(max-width:760px){.preco{grid-template-columns:minmax(0,1fr)}}
 </style>
-<div class="view" id="v-planos" hidden>
+<div class="view" id="v-preco" hidden>
 <section class="band planos">
-  <div class="wrap">
-    <h2>O que muda no Premium</h2>
-    <p class="intro">Quem paga é o lojista. Use a chave “Plano do lojista”, no topo, para ver a loja e o painel nas duas versões.</p>
-    <div style="overflow-x:auto">
-      <table>
-        <thead><tr><th>Recurso</th><th>Grátis</th><th>Premium<em class="pro">a definir</em></th></tr></thead>
-        <tbody>
-          <tr><td>Calculadora de m², metro linear e rolo</td><td class="s">Sim</td><td class="s">Sim</td></tr>
-          <tr><td>Desenho em escala na página do produto</td><td class="s">Sim</td><td class="s">Sim</td></tr>
-          <tr><td>Compartilhar a simulação pelo link ou WhatsApp</td><td class="s">Sim</td><td class="s">Sim</td></tr>
-          <tr><td>Selo “Calculadora grátis por Medida Certa” na loja</td><td class="n">Aparece</td><td class="s">Não aparece</td></tr>
-          <tr><td>Escolher a textura do desenho</td><td class="n">Não</td><td class="s">Sim</td></tr>
-          <tr><td>Comparar o tamanho com um objeto</td><td class="n">Não</td><td class="s">Sim</td></tr>
-          <tr><td>Formatos prontos e histórico dos últimos usados</td><td class="n">Não</td><td class="s">Sim</td></tr>
-        </tbody>
-      </table>
+  <div class="wrap preco">
+    <div>
+      <h2>Um plano, tudo incluso</h2>
+      <p class="intro">O lojista instala pela loja de aplicativos da Nuvemshop e testa por 14 dias sem pagar nada. Depois, a mensalidade é cobrada pela própria Nuvemshop.</p>
+      <p class="valor"><b>R$ 19,90</b> por mês</p>
+      <p class="intro">14 dias grátis para testar.</p>
     </div>
+    <ul class="inclui">
+      <li>Calculadora de m², metro linear e rolo</li>
+      <li>Desenho em escala na página do produto</li>
+      <li>Quantidade certa direto no carrinho</li>
+      <li>Compartilhar a simulação pelo link ou WhatsApp</li>
+      <li>Escolher a textura do desenho</li>
+      <li>Comparar o tamanho com um objeto</li>
+      <li>Formatos prontos e histórico dos últimos usados</li>
+      <li>Sem selo ou propaganda na loja</li>
+    </ul>
   </div>
 </section>
 </div>
@@ -571,7 +573,7 @@ const LEG = {
   rolo: "A parede cortada em faixas. Cada chave em cima é um rolo; a parte apagada é sobra.",
   linear: "As barras emendadas ao longo das paredes; a parte apagada é sobra.",
 };
-const premium = () => S.plano === "premium";
+const premium = () => true; /* plano único: tudo incluso */
 const modo = () => P[S.p].modo;
 const texAtual = () => (premium() ? S.tex[modo()] : TEX_PADRAO[modo()]);
 function medidaRef(m, b) {
@@ -605,12 +607,7 @@ function renderTabs() {
   $("#tabs").innerHTML = h;
 }
 function renderPrevia() { renderProdutos(); }
-function renderPlano() {
-  document.querySelectorAll("#plano button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.plano === S.plano)));
-  $("#selo").hidden = premium();
-  $("#upsell").hidden = premium();
-  $("#lock").hidden = premium();
-}
+function renderPlano() { /* plano único: nada a alternar */ }
 function renderProduto() {
   const p = P[S.p], c = p.cfg;
   $("#pNome").textContent = p.nome;
@@ -1123,10 +1120,6 @@ function trocar(k) {
   renderTabs(); renderProduto(); renderForm(); renderPainel(); renderLojista(); renderFerr(); atualizar();
 }
 ["#tabs", "#listaProd"].forEach((s) => $(s).addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b) trocar(b.dataset.p); }));
-$("#plano").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-plano]"); if (!b) return;
-  S.plano = b.dataset.plano; renderPlano(); renderFerr(); renderAuto(); desenhar();
-});
 $("#texs").addEventListener("click", (e) => { const b = e.target.closest("[data-tex]"); if (!b || !premium()) return; S.tex[modo()] = b.dataset.tex; renderFerr(); desenhar(); });
 $("#refOn").addEventListener("change", (e) => { S.ref.on = e.target.checked; renderFerr(); desenhar(); });
 $("#refObj").addEventListener("change", (e) => { S.ref[modo()] = e.target.value; renderRefTam(); renderLegenda(); desenhar(); });
@@ -1273,8 +1266,8 @@ function aplicar(d) {
   $("#recebida").hidden = false;
   window.scrollTo({ top: 0 });
 }
-// Abas: #loja, #painel, #planos, #como-calcula. Um link de simulação (#sim-...) abre a aba da loja.
-const VIEWS = ["loja", "painel", "planos", "como-calcula"];
+// Abas: #loja, #painel, #preco, #como-calcula. Um link de simulação (#sim-...) abre a aba da loja.
+const VIEWS = ["loja", "painel", "preco", "como-calcula"];
 function mostrar(v) {
   if (!VIEWS.includes(v)) v = "loja";
   VIEWS.forEach((x) => { $("#v-" + x).hidden = x !== v; });
